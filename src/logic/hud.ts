@@ -2,6 +2,7 @@ import type { FormCatalog } from './creatures';
 import type { GameEvent, GameEventType } from './events';
 import type { LevelExit } from './goal';
 import type { Form, Reserve } from './powerups';
+import { roulettePrize } from './roulette';
 
 /** O que o HUD mostra. Muda só com eventos (applyHudEvent). */
 export interface HudState {
@@ -18,6 +19,8 @@ export interface HudState {
   readonly stars: number;
   /** A fase acabou (F5a): saída usada e o bônus da fita, para a mensagem no meio da tela. */
   readonly clear: { readonly exit: LevelExit; readonly stars: number } | null;
+  /** Linhas de 3 iguais da roleta, depois que o último bloco parou (F5c); null antes. */
+  readonly roulette: number | null;
 }
 
 export const EMPTY_HUD: HudState = {
@@ -30,6 +33,7 @@ export const EMPTY_HUD: HudState = {
   reserve: null,
   stars: 0,
   clear: null,
+  roulette: null,
 };
 
 /** Eventos que mudam o HUD. */
@@ -41,6 +45,7 @@ export const HUD_EVENTS = [
   'power-changed',
   'reserve-changed',
   'level-complete',
+  'roulette-finished',
 ] as const satisfies readonly GameEventType[];
 
 export function applyHudEvent(state: HudState, event: GameEvent): HudState {
@@ -56,6 +61,7 @@ export function applyHudEvent(state: HudState, event: GameEvent): HudState {
         reserve: event.reserve,
         stars: event.stars,
         clear: null,
+        roulette: null,
       };
     case 'coin-collected':
       return { ...state, coins: event.coins, lives: event.lives };
@@ -69,6 +75,8 @@ export function applyHudEvent(state: HudState, event: GameEvent): HudState {
       return { ...state, reserve: event.reserve };
     case 'level-complete':
       return { ...state, stars: event.totalStars, clear: { exit: event.exit, stars: event.stars } };
+    case 'roulette-finished':
+      return { ...state, lives: event.lives, roulette: event.lines };
     default:
       return state;
   }
@@ -95,8 +103,18 @@ export function hudStarText(state: HudState): string {
   return `ESTRELAS ${String(state.stars).padStart(2, '0')}`;
 }
 
-/** Mensagem no meio da tela no fim da fase (F5a); null durante a fase. */
+/**
+ * Mensagem no meio da tela: o fim da fase (F5a) ou o resultado da roleta (F5c); null
+ * durante a fase.
+ */
 export function hudClearText(state: HudState): string | null {
+  if (state.roulette !== null) {
+    const lines = state.roulette;
+    if (lines === 0) return 'NENHUMA LINHA';
+    const lives = roulettePrize(lines);
+    const plural = (n: number, word: string): string => `${n} ${word}${n > 1 ? 'S' : ''}`;
+    return `${plural(lines, 'LINHA')}!\n+${plural(lives, 'VIDA')}`;
+  }
   if (!state.clear) return null;
   if (state.clear.exit === 'secret') return 'SAÍDA SECRETA!';
   return `FASE CONCLUÍDA!\n+${state.clear.stars} ESTRELAS`;

@@ -155,6 +155,19 @@ export const MAP_ART = {
   textBackground: '#1a1c2c99',
 } as const;
 
+/** Menus provisórios (F5c): título, menu do mapa e pausa. */
+export const MENU_STYLE = {
+  /** Véu escuro por cima da fase ou do mapa. */
+  overlay: 0x1a1c2c,
+  overlayAlpha: 0.6,
+  text: '#f4f4f4',
+  background: '#1a1c2ccc',
+  cursor: '> ',
+  /** Blocos da roleta (F5c): contorno e moldura do bloco já parado. */
+  rouletteFrame: 0xf4f4f4,
+  rouletteStopped: 0x566c86,
+} as const;
+
 export const DEBUG_COLORS = {
   enemyBox: 0xb13e53,
   heroBox: 0xf4f4f4,

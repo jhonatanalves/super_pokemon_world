@@ -8,6 +8,8 @@ type Action = keyof typeof KEYBOARD;
 export class InputSystem {
   private readonly keys: { [A in Action]: Phaser.Input.Keyboard.Key[] };
   private readonly wasDown = new Map<Action, boolean>();
+  /** Resposta de justPressed no quadro em que foi lida. */
+  private readonly pressedAt = new Map<Action, { frame: number; pressed: boolean }>();
 
   constructor(private readonly scene: Phaser.Scene) {
     const keyboard = scene.input.keyboard;
@@ -24,7 +26,12 @@ export class InputSystem {
       reserve: addKeys('reserve'),
       debug: addKeys('debug'),
       start: addKeys('start'),
+      pause: addKeys('pause'),
     };
+    // A tecla que abriu esta cena, se ainda estiver pressionada, não conta como aperto (F5c).
+    for (const action of Object.keys(this.keys) as Action[]) {
+      this.wasDown.set(action, this.isDown(action));
+    }
   }
 
   /** Estado do herói neste passo. */
@@ -39,11 +46,18 @@ export class InputSystem {
     };
   }
 
-  /** Verdadeiro só no quadro em que a ação foi apertada. Chamar uma vez por quadro por ação. */
+  /**
+   * Verdadeiro só no quadro em que a ação foi apertada. Mais de uma leitura no mesmo quadro
+   * dá a mesma resposta (F5c: o mapa e o menu leem as setas juntos).
+   */
   justPressed(action: Action): boolean {
+    const frame = this.scene.game.loop.frame;
+    const cached = this.pressedAt.get(action);
+    if (cached && cached.frame === frame) return cached.pressed;
     const down = this.isDown(action);
     const pressed = down && !this.wasDown.get(action);
     this.wasDown.set(action, down);
+    this.pressedAt.set(action, { frame, pressed });
     return pressed;
   }
 
@@ -71,6 +85,8 @@ export class InputSystem {
         return this.padButtons(pad, GAMEPAD.reserve);
       case 'start':
         return this.padButtons(pad, GAMEPAD.start);
+      case 'pause':
+        return this.padButtons(pad, GAMEPAD.pause);
       case 'debug':
         return false;
     }

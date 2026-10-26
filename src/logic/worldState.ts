@@ -14,6 +14,7 @@ import { createHeroBody, type HeroBody } from './heroBody';
 import { parseCheckpoint, parseItem, type Checkpoint, type Item } from './items';
 import { objectFoot, type Level, type Point } from './level';
 import { hasStar, heroHeightFor, START_POWER, type PowerState } from './powerups';
+import { createRoulette, type Roulette } from './roulette';
 import type { Session } from './session';
 import type { Box } from './tileCollision';
 
@@ -83,6 +84,8 @@ export interface World {
   readonly carry: Carried | null;
   /** A fase acabou (F5a): daqui em diante só o herói anda, até a cena sair dela. */
   readonly clear: LevelClear | null;
+  /** Roleta 3x3 da sala das 100 estrelas (F5c); null nas outras fases. */
+  readonly roulette: Roulette | null;
 }
 
 /** Faixa horizontal da tela, para acordar os inimigos. */
@@ -161,6 +164,7 @@ export function createWorld(
     key: exits.key && createKey(exits.key),
     carry: null,
     clear: null,
+    roulette: createRoulette(blocks),
   };
   return { world, errors };
 }

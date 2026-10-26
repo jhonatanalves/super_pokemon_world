@@ -10,6 +10,7 @@ import type { GameEvent } from '../logic/events';
 import { advanceClock } from '../logic/fixedStep';
 import { enterLevel, type GameState, type LevelOutcome } from '../logic/game';
 import { isClearDone } from '../logic/goal';
+import { isRouletteDone } from '../logic/roulette';
 import { heroBox, heroCenter, shouldRestart } from '../logic/heroBody';
 import { LEVEL_LAYERS, parseLevel, type Ruler } from '../logic/level';
 import { isGameOver } from '../logic/session';
@@ -20,6 +21,7 @@ import { gameEvents } from '../systems/EventBus';
 import { InputSystem } from '../systems/InputSystem';
 import { Parallax } from '../systems/Parallax';
 import { WorldView } from '../systems/WorldView';
+import type { PauseData, ResumeData } from './PauseScene';
 import type { MapData } from './WorldMapScene';
 
 const MS_PER_SECOND = 1000;
@@ -30,18 +32,26 @@ export interface LevelData {
   readonly game: GameState;
   /** Fase a jogar: chave em ASSETS.levels (o worlds.json é validado contra elas). */
   readonly level: string;
+  /**
+   * Sala da roleta (F5c): caminhos que a fase vencida antes dela abriu, para o mapa mostrar
+   * aparecendo quando a sala acabar.
+   */
+  readonly opened?: readonly string[];
 }
 
 /**
  * Fase jogável, carregada pela chave (F5a). A lógica toda está em stepWorld
  * (src/logic/world.ts); aqui ela roda no passo fixo, os eventos vão para o EventBus e o
- * resultado é desenhado. Vencer ou morrer volta ao mapa (F5b), passando pelo Game Over se
- * as vidas acabaram.
+ * resultado é desenhado. Vencer, morrer, sair pela pausa ou acabar a roleta volta ao mapa
+ * (F5b e F5c), passando pelo Game Over se as vidas acabaram. Enter pausa (F5c).
  */
 export class LevelScene extends Phaser.Scene {
   /** O jogo no mapa, como estava ao entrar (`game` já é do Phaser). */
   private gameState!: GameState;
   private levelKey = '';
+  private opened: readonly string[] = [];
+  /** A pausa pediu para sair da fase. */
+  private exitRequested = false;
   private content!: GameContent;
   private world!: World;
   private player!: Player;
@@ -62,6 +72,8 @@ export class LevelScene extends Phaser.Scene {
   create(data: LevelData): void {
     this.gameState = data.game;
     this.levelKey = data.level;
+    this.opened = data.opened ?? [];
+    this.exitRequested = false;
     const cached = this.cache.tilemap.get(this.levelKey) as { data?: unknown } | undefined;
     const level = parseLevel(cached?.data, GAME_CONFIG.tileSize);
     this.content = parseContent(creaturesJson);
@@ -81,6 +93,23 @@ export class LevelScene extends Phaser.Scene {
     this.controls = new InputSystem(this);
     this.debug = new DebugPanel(this, this.world.collision);
     this.scene.launch('HudScene');
+
+    const onResume = (_sys: Phaser.Scenes.Systems, resume?: ResumeData): void => {
+      // Nada do tempo da pausa conta, e os botões que estavam apertados não viram pulo nem ataque.
+      this.pending = 0;
+      const hero = this.world.hero;
+      this.world = {
+        ...this.world,
+        hero: { ...hero, motion: { ...hero.motion, jumpHeld: true } },
+        runHeld: true,
+        reserveHeld: true,
+      };
+      if (resume?.exit) this.exitRequested = true;
+    };
+    this.events.on(Phaser.Scenes.Events.RESUME, onResume);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+      this.events.off(Phaser.Scenes.Events.RESUME, onResume),
+    );
   }
 
   update(_time: number, delta: number): void {
@@ -90,6 +119,14 @@ export class LevelScene extends Phaser.Scene {
       this.announced = true;
     }
     if (this.controls.justPressed('debug')) this.debug.toggle();
+    // Pausa: a fase para até a PauseScene a retomar. No fim da fase e na morte, não pausa.
+    const playing = !this.world.clear && this.world.hero.motion.state !== 'dead';
+    if (playing && !this.exitRequested && this.controls.justPressed('pause')) {
+      const pause: PauseData = { game: this.gameState };
+      this.scene.launch('PauseScene', pause);
+      this.scene.pause();
+      return;
+    }
 
     // Fase e câmera andam no passo fixo; o desenho, uma vez por quadro.
     const clock = advanceClock(this.pending, delta / MS_PER_SECOND);
@@ -105,14 +142,19 @@ export class LevelScene extends Phaser.Scene {
     }
     for (const event of events) gameEvents.emit(event);
 
-    // Morte ou fim da fase: volta ao mapa, que aplica o resultado (src/logic/game.ts).
+    // Morte, fim da fase, saída pela pausa ou fim da roleta: volta ao mapa, que aplica o
+    // resultado (src/logic/game.ts). Saindo, o herói leva a forma que tem.
     const session = this.world.session;
-    const { clear } = this.world;
+    const { clear, roulette } = this.world;
     let outcome: LevelOutcome | null = null;
     if (shouldRestart(this.world.hero)) outcome = { kind: 'death', session };
     else if (clear && isClearDone(clear)) outcome = { kind: 'clear', exit: clear.exit, session };
+    else if (roulette && isRouletteDone(roulette)) outcome = { kind: 'back', session };
+    else if (this.exitRequested) {
+      outcome = { kind: 'back', session: { ...session, form: this.world.power.form } };
+    }
     if (outcome) {
-      const back: MapData = { game: this.gameState, outcome };
+      const back: MapData = { game: this.gameState, outcome, opened: this.opened };
       this.scene.stop('HudScene');
       const gameOver = outcome.kind === 'death' && isGameOver(session);
       this.scene.start(gameOver ? 'GameOverScene' : 'WorldMapScene', back);

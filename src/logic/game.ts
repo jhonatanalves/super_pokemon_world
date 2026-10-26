@@ -1,6 +1,7 @@
+import { RULES, type RulesConfig } from '../config/rules';
 import type { LevelExit } from './goal';
 import { continueAfterGameOver, isGameOver, newSession, type Session } from './session';
-import { effectiveExit, exitKey, openPaths, type WorldsData } from './worldMap';
+import { effectiveExit, exitKey, isCleared, openPaths, type WorldsData } from './worldMap';
 
 /**
  * O jogo entre o mapa e as fases (F5b), sem Phaser. É o que o save da F5c vai guardar:
@@ -27,10 +28,14 @@ export function enterLevel(state: GameState, nodeId: string): Session {
   return { ...state.session, checkpoint };
 }
 
-/** Como a fase terminou: vencida por uma saída, ou com a morte do herói. */
+/**
+ * Como a fase terminou: vencida por uma saída, com a morte do herói, ou de volta sem vencer
+ * nem morrer (`back`: saindo pela pausa, ou no fim da sala da roleta, F5c).
+ */
 export type LevelOutcome =
   | { readonly kind: 'clear'; readonly exit: LevelExit; readonly session: Session }
-  | { readonly kind: 'death'; readonly session: Session };
+  | { readonly kind: 'death'; readonly session: Session }
+  | { readonly kind: 'back'; readonly session: Session };
 
 export interface MapReturn {
   readonly state: GameState;
@@ -38,22 +43,40 @@ export interface MapReturn {
   readonly opened: readonly string[];
   /** Acabaram as vidas: a tela de Game Over vem antes do mapa (as vidas já voltaram). */
   readonly gameOver: boolean;
+  /** A fita chegou às 100 estrelas: a sala da roleta vem antes do mapa (F5c). */
+  readonly bonus: boolean;
+}
+
+/** Só se sai pela pausa de uma fase já vencida, como no SMW (F5c). */
+export function canExitLevel(state: GameState): boolean {
+  return isCleared(state.cleared, state.node);
 }
 
 /**
- * Volta da fase para o mapa, no mesmo nó. Vencer marca a saída e abre os caminhos dela.
- * Morrer guarda o checkpoint da fase; sem vidas, o jogo continua com as vidas iniciais.
+ * Volta da fase para o mapa, no mesmo nó. Vencer marca a saída e abre os caminhos dela; com
+ * 100 estrelas, elas são gastas na roleta. Morrer guarda o checkpoint da fase; sem vidas, o
+ * jogo continua com as vidas iniciais. Voltar sem vencer só guarda a sessão.
  */
 export function returnFromLevel(
   data: WorldsData,
   state: GameState,
   outcome: LevelOutcome,
+  r: RulesConfig = RULES,
 ): MapReturn {
   if (outcome.kind === 'death') {
     const gameOver = isGameOver(outcome.session);
     const session = gameOver ? continueAfterGameOver(outcome.session) : outcome.session;
     const checkpointNode = session.checkpoint ? state.node : null;
-    return { state: { ...state, session, checkpointNode }, opened: [], gameOver };
+    return { state: { ...state, session, checkpointNode }, opened: [], gameOver, bonus: false };
+  }
+  if (outcome.kind === 'back') {
+    const session = { ...outcome.session, checkpoint: false };
+    return {
+      state: { ...state, session, checkpointNode: null },
+      opened: [],
+      gameOver: false,
+      bonus: false,
+    };
   }
   const node = data.nodes.get(state.node);
   if (!node) throw new Error(`nó "${state.node}" não existe no mapa`);
@@ -61,9 +84,14 @@ export function returnFromLevel(
   const cleared = state.cleared.includes(key) ? state.cleared : [...state.cleared, key];
   const before = openPaths(data, state.cleared);
   const opened = [...openPaths(data, cleared)].filter((id) => !before.has(id));
+  const bonus = outcome.session.stars >= r.starsForBonus;
+  const session = bonus
+    ? { ...outcome.session, stars: outcome.session.stars - r.starsForBonus }
+    : outcome.session;
   return {
-    state: { ...state, session: outcome.session, cleared, checkpointNode: null },
+    state: { ...state, session, cleared, checkpointNode: null },
     opened,
     gameOver: false,
+    bonus,
   };
 }

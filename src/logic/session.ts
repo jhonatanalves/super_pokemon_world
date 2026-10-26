@@ -39,6 +39,11 @@ export function addCoins(session: Session, amount: number, r: RulesConfig = RULE
   return { ...session, lives: session.lives + lives, coins: total % r.coinsPerLife };
 }
 
+/** Vidas ganhas de uma vez (a roleta, F5c). */
+export function addLives(session: Session, lives: number): Session {
+  return { ...session, lives: session.lives + lives };
+}
+
 /** Morte: perde uma vida, e a próxima tentativa começa pequena (F5b). */
 export function loseLife(session: Session): Session {
   return { ...session, lives: Math.max(session.lives - 1, 0), form: 'small' };

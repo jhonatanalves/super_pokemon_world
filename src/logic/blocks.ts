@@ -11,6 +11,8 @@ export const BLOCK_TYPES = {
   'brick-block': 'brick',
   'note-block': 'note',
   'hidden-block': 'hidden',
+  /** Bloco da roleta das 100 estrelas (F5c): o item dele vem de src/logic/roulette.ts. */
+  'roulette-block': 'roulette',
 } as const;
 
 /** `used` é o bloco ? (ou invisível) depois de soltar o conteúdo. */
@@ -87,8 +89,8 @@ export function blockIndexAt(blocks: readonly Block[], cell: Cell): number {
 
 /**
  * Cabeçada por baixo. ? e invisível soltam o conteúdo e viram bloco usado; o tijolo quebra
- * com o herói grande (`block` null) e só balança com o pequeno; a nota só balança; o usado
- * não reage.
+ * com o herói grande (`block` null) e só balança com o pequeno; a nota e o da roleta só
+ * balançam; o usado não reage.
  */
 export function hitBlock(
   block: Block,

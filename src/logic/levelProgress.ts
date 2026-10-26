@@ -6,7 +6,8 @@ import { heroBox, stepHeroBody, type HeroBody } from './heroBody';
 import { NO_INPUT } from './heroMotion';
 import type { Item } from './items';
 import type { Form } from './powerups';
-import { addCoins, addStars, loseLife, reachCheckpoint, type Session } from './session';
+import { roulettePrize, stepRoulette, type Roulette } from './roulette';
+import { addCoins, addLives, addStars, loseLife, reachCheckpoint, type Session } from './session';
 import { overlaps } from './tileCollision';
 import type { World } from './worldState';
 
@@ -21,6 +22,7 @@ export interface ProgressStep {
   readonly session: Session;
   readonly carry: Carried | null;
   readonly clear: LevelClear | null;
+  readonly roulette: Roulette | null;
 }
 
 /** Soma uma moeda e avisa o HUD. */
@@ -61,18 +63,29 @@ export function stepProgress(
     events.push({ type: 'checkpoint-reached' });
   }
 
+  // Roleta (F5c): a cabeçada para um bloco; parado o último, as linhas dão vidas.
+  let roulette = world.roulette;
+  if (roulette) {
+    const spun = stepRoulette(roulette, hero.bumped, world.steps, dt);
+    roulette = spun.roulette;
+    if (spun.finished) {
+      session = addLives(session, roulettePrize(roulette.lines));
+      events.push({ type: 'roulette-finished', lines: roulette.lines, lives: session.lives });
+    }
+  }
+
   if (hero.motion.state === 'dead') {
     session = loseLife(session);
     events.push({ type: 'player-died', lives: session.lives });
-    return { items, pokeballs, session, carry, clear: null };
+    return { items, pokeballs, session, carry, clear: null, roulette };
   }
   const carriedKey = carry?.kind === 'key' ? carriedBox(carry) : null;
   const clear = checkExit(world, world.steps, box, carriedKey, dt);
-  if (!clear) return { items, pokeballs, session, carry, clear };
+  if (!clear) return { items, pokeballs, session, carry, clear, roulette };
   session = { ...addStars(session, clear.stars), checkpoint: false, form };
   const { exit, stars } = clear;
   events.push({ type: 'level-complete', exit, stars, totalStars: session.stars });
-  return { items, pokeballs, session, carry: null, clear };
+  return { items, pokeballs, session, carry: null, clear, roulette };
 }
 
 /**

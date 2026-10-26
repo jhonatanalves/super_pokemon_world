@@ -8,6 +8,9 @@ export const ASSETS = {
   levels: {
     'level-test-f5': 'assets/levels/test-f5.json',
     'level-test-f4': 'assets/levels/test-f4.json',
+    'level-bonus': 'assets/levels/bonus.json',
   },
+  /** Sala da roleta das 100 estrelas (F5c). */
+  bonusLevel: 'level-bonus',
   testTiles: { key: 'tiles-test', url: 'assets/tiles/test-tiles.png' },
 } as const;

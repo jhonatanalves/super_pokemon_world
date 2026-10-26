@@ -8,6 +8,8 @@ export const RULES = {
   pokeballsPerLevel: 5,
   /** Tempo da tela de Game Over antes de voltar ao mapa (F5b), em segundos. */
   gameOverTime: 3,
+  /** Estrelas das fitas que levam à roleta (F5c, como no SMW); a roleta gasta todas elas. */
+  starsForBonus: 100,
 } as const;
 
 export type RulesConfig = { readonly [K in keyof typeof RULES]: number };

@@ -132,6 +132,7 @@ describe('EventBus e HUD (F3-A10)', () => {
       reserve: null,
       stars: 0,
       clear: null,
+      roulette: null,
     });
     sim.until(RIGHT, (w) => w.items.length === 0, stepsFor(3));
     for (const event of sim.events) bus.emit(event);

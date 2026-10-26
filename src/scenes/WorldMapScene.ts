@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import creaturesJson from '../content/creatures.json';
-import worldsJson from '../content/worlds.json';
 import { ASSETS } from '../config/assets';
 import { GAME_CONFIG } from '../config/game';
 import { HUD_LAYOUT, MAP_ART } from '../config/placeholder';
@@ -22,12 +21,14 @@ import type { Point } from '../logic/level';
 import {
   isCleared,
   openPaths,
-  parseWorlds,
   type Direction,
   type MapNode,
   type WorldsData,
 } from '../logic/worldMap';
 import { InputSystem } from '../systems/InputSystem';
+import { MenuView } from '../systems/MenuView';
+import { SaveSystem } from '../systems/SaveSystem';
+import { loadWorlds } from '../systems/Worlds';
 import type { LevelData } from './LevelScene';
 
 const MS_PER_SECOND = 1000;
@@ -35,12 +36,18 @@ const DIRECTIONS: readonly Direction[] = ['left', 'right', 'up', 'down'];
 
 /**
  * Dados ao abrir o mapa. Sem `game`, é um jogo novo. Com `outcome`, o herói volta de uma
- * fase: a vitória abre os caminhos novos, que aparecem com animação.
+ * fase: a vitória abre os caminhos novos, que aparecem com animação. `opened`: caminhos que
+ * uma vitória anterior abriu e ainda não apareceram (a sala da roleta veio no meio, F5c).
  */
 export interface MapData {
   readonly game?: GameState;
   readonly outcome?: LevelOutcome;
+  readonly opened?: readonly string[];
 }
+
+type MapOption = 'continue' | 'save';
+
+const MENU_LABELS = { continue: 'CONTINUAR', save: 'SALVAR' } as const;
 
 /** Caminhos recém-abertos aparecendo um de cada vez, a partir do nó vencido. */
 interface Reveal {
@@ -51,7 +58,8 @@ interface Reveal {
 
 /**
  * Mapa-múndi (F5b): nós e caminhos de worlds.json. O herói anda pelos caminhos abertos com
- * as setas e entra na fase do nó com Z ou Enter. A lógica está em src/logic/worldMap.ts,
+ * as setas e entra na fase do nó com Z; Enter abre o menu com "Salvar" (F5c). Com 100
+ * estrelas, a sala da roleta vem antes do mapa. A lógica está em src/logic/worldMap.ts,
  * game.ts e mapWalk.ts; aqui ela roda no passo fixo e é desenhada com formas provisórias.
  */
 export class WorldMapScene extends Phaser.Scene {
@@ -65,22 +73,35 @@ export class WorldMapScene extends Phaser.Scene {
   private title!: Phaser.GameObjects.Text;
   private status!: Phaser.GameObjects.Text;
   private hint!: Phaser.GameObjects.Text;
+  private menu!: MenuView<MapOption>;
+  private saves!: SaveSystem;
   private pending = 0;
+  /** Abriu a sala da roleta direto do create: o mapa não chega a ser montado. */
+  private leaving = false;
 
   constructor() {
     super('WorldMapScene');
   }
 
   create(data: MapData = {}): void {
-    this.worlds = parseWorlds(worldsJson, Object.keys(ASSETS.levels));
+    this.worlds = loadWorlds();
+    this.saves = new SaveSystem(this.worlds);
     this.forms = parseContent(creaturesJson).forms;
     let state = data.game ?? newGame(this.worlds);
-    let opened: readonly string[] = [];
+    let opened: readonly string[] = data.opened ?? [];
     if (data.game && data.outcome) {
       const back = returnFromLevel(this.worlds, data.game, data.outcome);
       state = back.state;
-      opened = back.opened;
+      opened = [...opened, ...back.opened];
+      if (back.bonus) {
+        // 100 estrelas: a sala da roleta antes do mapa; os caminhos novos aparecem depois.
+        const bonus: LevelData = { game: state, level: ASSETS.bonusLevel, opened };
+        this.leaving = true;
+        this.scene.start('LevelScene', bonus);
+        return;
+      }
     }
+    this.leaving = false;
     this.state = state;
     this.walker = { node: state.node, walk: null };
     this.reveal = opened.length > 0 ? { paths: opened, from: state.node, steps: 0 } : null;
@@ -104,19 +125,34 @@ export class WorldMapScene extends Phaser.Scene {
       })
       .setOrigin(0.5, 1);
     this.controls = new InputSystem(this);
+    this.menu = new MenuView(this, MENU_LABELS, this.controls);
   }
 
   update(_time: number, delta: number): void {
-    // Cada ação é lida uma vez por quadro (justPressed guarda o estado anterior).
+    if (this.leaving) return;
+    // O menu lê as teclas em todo quadro, mesmo fechado: assim o Enter que o abre não conta
+    // de novo como confirmação no quadro seguinte.
+    const choice = this.menu.update();
+    if (this.menu.isOpen) {
+      if (choice === 'continue') this.menu.hide();
+      else if (choice === 'save') {
+        this.menu.say(this.saves.save(this.state) ? 'JOGO SALVO' : 'NÃO FOI POSSÍVEL SALVAR');
+      }
+      this.draw();
+      return;
+    }
     const pressed = DIRECTIONS.filter((d) => this.controls.justPressed(d));
-    const enter = this.controls.justPressed('start');
+    const enter = this.controls.justPressed('jump');
+    const openMenu = this.controls.justPressed('pause');
 
     const clock = advanceClock(this.pending, delta / MS_PER_SECOND);
     this.pending = clock.pending;
     for (let i = 0; i < clock.steps; i++) this.step();
 
     const idle = !this.reveal && !this.walker.walk;
-    if (idle && pressed.length > 0) {
+    if (idle && openMenu) {
+      this.menu.open(['continue', 'save'], 'MENU');
+    } else if (idle && pressed.length > 0) {
       const open = openPaths(this.worlds, this.state.cleared);
       const walk = choosePath(this.worlds, open, this.walker.node, pressed[0]);
       if (walk) this.walker = { ...this.walker, walk };
@@ -207,9 +243,10 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private hintFor(node: MapNode): string {
-    if (node.kind === 'soon') return 'EM BREVE';
-    if (node.level === null) return 'SETAS: ANDAR';
-    return isCleared(this.state.cleared, node.id) ? 'VENCIDA  Z: JOGAR DE NOVO' : 'Z: ENTRAR';
+    if (node.kind === 'soon') return 'EM BREVE  ENTER: MENU';
+    if (node.level === null) return 'SETAS: ANDAR  ENTER: MENU';
+    const cleared = isCleared(this.state.cleared, node.id);
+    return `${cleared ? 'VENCIDA  Z: JOGAR' : 'Z: ENTRAR'}  ENTER: MENU`;
   }
 
   private drawNode(node: MapNode): void {

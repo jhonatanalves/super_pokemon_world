@@ -1,5 +1,13 @@
 import Phaser from 'phaser';
-import { EFFECTS, GOAL_ART, MOUNT_ART, OBJECT_COLORS, POWER_COLORS } from '../config/placeholder';
+import { ROULETTE } from '../config/goal';
+import {
+  EFFECTS,
+  GOAL_ART,
+  MENU_STYLE,
+  MOUNT_ART,
+  OBJECT_COLORS,
+  POWER_COLORS,
+} from '../config/placeholder';
 import { isDefeated, type Enemy } from '../entities/enemies/Enemy';
 import { piperVisibleBox } from '../entities/enemies/PiperEnemy';
 import type { PowerItem } from '../entities/items/PowerItem';
@@ -9,6 +17,7 @@ import type { Block } from '../logic/blocks';
 import { carriedBox } from '../logic/carry';
 import { powerColor, type GameContent } from '../logic/creatures';
 import { tapeBox } from '../logic/goal';
+import { symbolAt } from '../logic/roulette';
 import type { Box } from '../logic/tileCollision';
 import type { Popup, World } from '../logic/world';
 
@@ -70,7 +79,7 @@ export class WorldView {
 
     // Itens de power-up desenhados antes dos blocos ficam escondidos atrás deles ao sair.
     for (const item of world.powerItems) this.drawPowerItem(item);
-    for (const block of world.blocks) this.drawBlock(block, s);
+    for (const block of world.blocks) this.drawBlock(block, s, world);
 
     for (const enemy of world.enemies) this.drawEnemy(enemy);
     for (const mount of world.mounts) this.drawMount(mount);
@@ -204,7 +213,7 @@ export class WorldView {
     this.g.fillStyle(color).fillRect(x + 2, y + 2, item.width - 4, item.height - 4);
   }
 
-  private drawBlock(block: Block, s: number): void {
+  private drawBlock(block: Block, s: number, world: World): void {
     const g = this.g;
     const lift = block.bumpSteps > 0 ? EFFECTS.blockBumpHeight : 0;
     const x = block.col * s;
@@ -233,6 +242,19 @@ export class WorldView {
         if (this.showHidden)
           g.lineStyle(1, OBJECT_COLORS.hidden).strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
         break;
+      case 'roulette': {
+        // Bloco da roleta (F5c): o item da vez, na cor dele; o já parado tem moldura apagada.
+        const cell = world.roulette?.cells.find((c) => c.col === block.col && c.row === block.row);
+        if (!cell) break;
+        const power = ROULETTE.symbols[symbolAt(cell, world.steps)];
+        const stopped = cell.symbol !== null;
+        g.fillStyle(stopped ? MENU_STYLE.rouletteStopped : MENU_STYLE.rouletteFrame);
+        g.fillRect(x, y, s, s);
+        g.fillStyle(OBJECT_COLORS.enemyOutline).fillRect(x + 2, y + 2, s - 4, s - 4);
+        g.fillStyle(powerColor(this.content.items, power) ?? OBJECT_COLORS.used);
+        g.fillRect(x + 4, y + 4, s - 8, s - 8);
+        break;
+      }
     }
   }
 

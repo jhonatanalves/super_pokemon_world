@@ -14,7 +14,10 @@ export const KEYBOARD = {
   /** Ativa o item da caixa de reserva (F4b). */
   reserve: ['C'],
   debug: ['F1'],
+  /** Confirma no título e nos menus. */
   start: ['Z', 'ENTER'],
+  /** Pausa na fase e abre o menu no mapa (F5c). */
+  pause: ['ENTER'],
 } as const satisfies Record<string, readonly KeyName[]>;
 
 /** Índices de botão no layout padrão (0 = A, 2 = X, 8 = Select, 12-15 = direcional). */
@@ -27,6 +30,7 @@ export const GAMEPAD = {
   run: [2],
   reserve: [8],
   start: [0, 9],
+  pause: [9],
   /** Quanto o analógico precisa inclinar para contar como direção. */
   stickThreshold: 0.5,
 } as const;

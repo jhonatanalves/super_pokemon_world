@@ -40,7 +40,9 @@ export type GameEvent =
       readonly exit: LevelExit;
       readonly stars: number;
       readonly totalStars: number;
-    };
+    }
+  /** O último bloco da roleta parou (F5c): linhas de 3 iguais e as vidas já somadas. */
+  | { readonly type: 'roulette-finished'; readonly lines: number; readonly lives: number };
 
 export type GameEventType = GameEvent['type'];
 
