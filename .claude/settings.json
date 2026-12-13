@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(npx prettier --write tests/world1.test.ts src/config/assets.ts src/content/worlds.json)",
+      "PowerShell(npm test 2>&1)",
+      "PowerShell(npm run build 2>&1)",
+      "PowerShell(npx prettier --check . 2>&1)"
+    ]
+  }
+}
