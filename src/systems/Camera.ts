@@ -1,6 +1,12 @@
 import Phaser from 'phaser';
 import { GAME_CONFIG } from '../config/game';
-import { createCamera, stepCamera, type CameraState, type Size } from '../logic/camera';
+import {
+  createCamera,
+  stepCamera,
+  type CameraLock,
+  type CameraState,
+  type Size,
+} from '../logic/camera';
 import type { Level, Point } from '../logic/level';
 
 const VIEW: Size = { width: GAME_CONFIG.width, height: GAME_CONFIG.height };
@@ -27,8 +33,9 @@ export class LevelCamera {
     return this.current;
   }
 
-  step(target: Point): void {
-    this.current = stepCamera(this.current, target, VIEW, this.world);
+  /** Um passo seguindo `target`; com `lock` (arena do chefe), presa nessa faixa. */
+  step(target: Point, lock: CameraLock | null = null): void {
+    this.current = stepCamera(this.current, target, VIEW, this.world, undefined, undefined, lock);
     this.apply();
   }
 

@@ -1,6 +1,6 @@
-﻿// Gera as fases do Mundo 1 (F5d): public/assets/levels/1-1.json a 1-5.json.
+// Gera as fases do Mundo 1: public/assets/levels/1-1.json a 1-5.json (F5d) e castle-1.json (F5e).
 // Uso, na raiz do projeto: node scripts/gen-world1.mjs
-// Atenção: regrava os 5 arquivos. Mudanças feitas no Tiled nessas fases se perdem.
+// Atenção: regrava os 6 arquivos. Mudanças feitas no Tiled nessas fases se perdem.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -392,6 +392,30 @@ levels['1-5'] = level(240)
   .pokeball(222, 6)
   .oneWay(220, 224, 9)
   .goal(230);
+
+// Castelo do Mundo 1 (F5e · 80 tiles = 5 telas): corredor de 4 telas com inimigos e o
+// checkpoint, e a arena do chefe na última tela. Sem fita e sem Moedas Pokébola: a fase
+// acaba ao vencer o chefe. A arena fecha atrás do herói (parede na coluna 64); a parede da
+// direita é fixa.
+levels['castle-1'] = level(80)
+  .ground([0, 79])
+  .wall(0, 79, 0, 0)
+  .spawn(3)
+  .q(8, 8, 'oran-berry')
+  .enemies('rattata', 12, 14, 18)
+  .wall(22, 23, 10)
+  .enemies('zubat', 9, 28)
+  .oneWay(30, 34, 9)
+  .coins(30, 34, 7)
+  .enemies('shellder', 12, 38)
+  .wall(42, 43, 9)
+  .wall(46, 47, 10)
+  .enemies('rattata', 12, 50, 53)
+  .q(56, 8, 'oran-berry')
+  .checkpoint(60)
+  .wall(79, 79, 1)
+  .obj('boss-arena', 64, 0, 16, 14)
+  .obj('snorlax', 73, 10, 2, 2);
 
 for (const [name, L] of Object.entries(levels)) {
   const file = path.join(root, 'public/assets/levels', `${name}.json`);

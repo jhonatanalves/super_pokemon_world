@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import { ROULETTE } from '../config/goal';
+import { bossPhase } from '../entities/bosses/HeavyBoss';
+import { arenaWallCol } from '../logic/bossFight';
 import {
+  BOSS_ART,
   EFFECTS,
   GOAL_ART,
   MENU_STYLE,
@@ -82,6 +85,7 @@ export class WorldView {
     for (const block of world.blocks) this.drawBlock(block, s, world);
 
     for (const enemy of world.enemies) this.drawEnemy(enemy);
+    this.drawBossFight(world);
     for (const mount of world.mounts) this.drawMount(mount);
     // Chave solta e o que o herói carrega (F5a).
     if (world.key) this.drawKey(world.key);
@@ -138,6 +142,53 @@ export class WorldView {
       g.fillRect(x + (width - head) / 2, y + height / 4, head, head);
       g.fillRect(x + (width - slot) / 2, y + height / 4 + head, slot, height / 2 - head / 2);
     }
+  }
+
+  /**
+   * Chefe (F5e): corpo na cor dele, barriga com a faixa da fase de ataque e olhos (fechados
+   * quando tonto ou descansando). Rolando fica mais baixo; depois de um acerto pisca; vencido
+   * fica apagado. Também as ondas de choque e a parede que fecha a arena.
+   */
+  private drawBossFight(world: World): void {
+    const g = this.g;
+    const boss = world.boss;
+    if (!boss) return;
+    const s = world.level.tileSize;
+    if (boss.active && world.arena) {
+      const x = arenaWallCol(world.arena, s) * s;
+      g.fillStyle(BOSS_ART.wall).fillRect(x, 0, s, world.level.height);
+      g.fillStyle(OBJECT_COLORS.enemyOutline).fillRect(x + s - 1, 0, 1, world.level.height);
+    }
+    for (const w of world.waves) {
+      g.fillStyle(BOSS_ART.wave).fillRect(Math.round(w.x), Math.round(w.y), w.width, w.height);
+    }
+    const info = this.content.bosses.get(boss.creature);
+    if (!info) return;
+    if (boss.mode === 'hurt' && Math.floor(boss.modeSteps / BOSS_ART.blinkSteps) % 2 === 1) return;
+    let box: Box = boss;
+    if (boss.mode === 'roll') box = bottomPart(box, BOSS_ART.rollHeight);
+    const x = Math.round(box.x);
+    const y = Math.round(box.y);
+    const alpha = boss.mode === 'defeated' ? EFFECTS.defeatedAlpha : 1;
+    g.fillStyle(OBJECT_COLORS.enemyOutline, alpha).fillRect(x, y, box.width, box.height);
+    g.fillStyle(info.color, alpha).fillRect(x + 1, y + 1, box.width - 2, box.height - 2);
+    const bellyTop = y + Math.round(box.height / 2);
+    g.fillStyle(BOSS_ART.belly, alpha).fillRect(
+      x + 6,
+      bellyTop,
+      box.width - 12,
+      box.height / 2 - 2,
+    );
+    const stripe = BOSS_ART.phaseColors[bossPhase(boss) - 1];
+    g.fillStyle(stripe, alpha).fillRect(x + 6, bellyTop, box.width - 12, 3);
+    if (boss.mode === 'roll') return;
+    const closed = boss.mode === 'dizzy' || boss.mode === 'rest' || boss.mode === 'defeated';
+    const eyeY = y + 8;
+    const eyeH = closed ? 1 : 3;
+    const front = boss.dir > 0 ? x + box.width - 12 : x + 6;
+    g.fillStyle(BOSS_ART.eye, alpha);
+    g.fillRect(front, eyeY, 3, eyeH);
+    g.fillRect(front + 5, eyeY, 3, eyeH);
   }
 
   /** Chave: cabeça quadrada com furo e a haste com um dente. */

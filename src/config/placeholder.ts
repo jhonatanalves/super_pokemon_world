@@ -177,3 +177,17 @@ export const DEBUG_COLORS = {
   text: '#f4f4f4',
   textBackground: '#1a1c2ccc',
 } as const;
+
+/** Chefe (F5e): faixa na barriga com a cor da fase de ataque, olhos e o que mostra cada modo. */
+export const BOSS_ART = {
+  /** Cor da faixa em cada fase de ataque (1, 2 e 3). */
+  phaseColors: [0xffcd75, 0xef7d57, 0xb13e53],
+  belly: 0xf4f4f4,
+  eye: 0x1a1c2c,
+  /** Enrolado (rolando) fica mais baixo. */
+  rollHeight: 0.6,
+  /** Pisca a cada tantos passos depois de um acerto. */
+  blinkSteps: 4,
+  wave: 0xffcd75,
+  wall: 0x566c86,
+} as const;

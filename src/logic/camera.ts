@@ -22,20 +22,30 @@ export interface CameraState {
   readonly scrollY: number;
 }
 
+/** Faixa horizontal em que a câmera fica presa (arena do chefe, F5e). */
+export interface CameraLock {
+  readonly x: number;
+  readonly width: number;
+}
+
 function place(
   anchor: number,
   offset: number,
   target: Point,
   view: Size,
   world: Size,
+  lock: CameraLock | null = null,
 ): CameraState {
   // Arredondar aqui (e não no desenho) faz câmera e herói andarem juntos, sem tremor de 1 px.
-  const maxX = Math.max(world.width - view.width, 0);
+  const minX = lock ? lock.x : 0;
+  const maxX = lock
+    ? Math.max(lock.x + lock.width - view.width, minX)
+    : Math.max(world.width - view.width, 0);
   const maxY = Math.max(world.height - view.height, 0);
   return {
     anchor,
     offset,
-    scrollX: clamp(Math.round(anchor + offset - view.width / 2), 0, maxX),
+    scrollX: clamp(Math.round(anchor + offset - view.width / 2), minX, maxX),
     // Na vertical só centraliza e respeita os limites; a fase de teste tem 1 tela de altura.
     scrollY: clamp(Math.round(target.y - view.height / 2), 0, maxY),
   };
@@ -46,7 +56,7 @@ export function createCamera(target: Point, view: Size, world: Size): CameraStat
   return place(target.x, 0, target, view, world);
 }
 
-/** Um passo fixo da câmera seguindo `target`. */
+/** Um passo fixo da câmera seguindo `target`; com `lock`, presa nessa faixa. */
 export function stepCamera(
   prev: CameraState,
   target: Point,
@@ -54,6 +64,7 @@ export function stepCamera(
   world: Size,
   dt: number = FIXED_DT,
   cfg: CameraConfig = CAMERA,
+  lock: CameraLock | null = null,
 ): CameraState {
   const half = cfg.deadZoneWidth / 2;
   const step = cfg.lookaheadSpeed * dt;
@@ -65,5 +76,10 @@ export function stepCamera(
     anchor = target.x + half;
     offset = approach(offset, -cfg.lookahead, step);
   }
-  return place(anchor, offset, target, view, world);
+  // Ao travar, a câmera desliza até a faixa em vez de pular para ela.
+  const slide = lock && {
+    x: Math.min(lock.x, prev.scrollX + cfg.lockSpeed * dt),
+    width: lock.width + Math.max(lock.x - prev.scrollX - cfg.lockSpeed * dt, 0),
+  };
+  return place(anchor, offset, target, view, world, slide);
 }

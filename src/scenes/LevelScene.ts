@@ -138,7 +138,9 @@ export class LevelScene extends Phaser.Scene {
       const step = stepWorld(this.world, input, { left, right: left + GAME_CONFIG.width });
       this.world = step.world;
       events.push(...step.events);
-      this.camera.step(heroCenter(this.world.hero));
+      // Com o chefe acordado, a câmera fica presa na arena (F5e).
+      const lock = this.world.boss?.active ? this.world.arena : null;
+      this.camera.step(heroCenter(this.world.hero), lock);
     }
     for (const event of events) gameEvents.emit(event);
 

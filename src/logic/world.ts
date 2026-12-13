@@ -23,13 +23,15 @@ import {
   type Spark,
 } from './attacks';
 import { blockIndexAt, hitBlock, isOnNoteBlock, tickBlocks, withBlocks } from './blocks';
+import { isBossCleared, stepHeavyBoss } from '../entities/bosses/HeavyBoss';
+import { blockedByBoss, bossContacts, heroInArena, stepWaves, withArenaWall } from './bossFight';
 import { releaseCarried, stepCarry } from './carry';
 import { attackArea, heroContacts, projectileHits, shellHits } from './combat';
 import { isInvincible, takeDamage, tickHurt } from './damage';
 import type { GameEvent } from './events';
 import { heroBox, heroCenter, resizeHero, stepHeroBody } from './heroBody';
 import { bounceHero, killHero, stepsFor, type HeroInput } from './heroMotion';
-import { gainCoins, stepClear, stepProgress } from './levelProgress';
+import { finishLevel, gainCoins, stepClear, stepProgress } from './levelProgress';
 import {
   blockRelease,
   collectPower,
@@ -216,11 +218,32 @@ export function stepWorld(
   if (attackPressed && canSpin && spinSteps === 0) spinSteps = stepsFor(POWERUPS.spin.time, dt);
   if (spinSteps > 0) enemies = attackArea(enemies, spinBox(heroBox(hero)));
 
+  // Chefe (F5e): acorda e fecha a arena quando o herói entra nela; anda e solta ondas.
+  // Faíscas e cuspe batem nele e somem.
+  let boss = world.boss;
+  let waves = world.waves;
+  let level = world.level;
+  if (boss && world.arena) {
+    if (!boss.active && heroInArena(world.arena, heroBox(hero), s)) {
+      boss = { ...boss, active: true };
+      level = withArenaWall(level, world.arena);
+      collision = withArenaWall(collision, world.arena);
+    }
+    const stepped = stepHeavyBoss(boss, collision, heroX, dt);
+    boss = stepped.boss;
+    waves = [...stepWaves(waves, collision, world.arena, dt), ...stepped.waves];
+    sparks = blockedByBoss(boss, sparks);
+    shots = blockedByBoss(boss, shots);
+  }
+
   // Herói × inimigos: invencível derrota no toque; senão pisão, chute da concha ou dano.
+  // Herói × chefe: o pisão na cabeça é um acerto; o corpo e as ondas machucam.
   const contact = heroContacts(enemies, heroBox(hero), hero.motion.vy, hasStar(power));
   enemies = contact.enemies;
-  if (contact.stomped) bounce(stompBounceSpeed(input.jump, p));
-  if (contact.hurt) {
+  const fight = boss && bossContacts(boss, waves, heroBox(hero), hero.motion.vy, hasStar(power));
+  if (fight) boss = fight.boss;
+  if (contact.stomped || fight?.stomped) bounce(stompBounceSpeed(input.jump, p));
+  if (contact.hurt || fight?.hurt) {
     // Montado, o herói cai da montaria e não perde nada; a pé, grande ou especial perde um
     // nível (soltando o item da reserva) e o pequeno morre.
     const damage = takeDamage(hurt, mount !== null || isBig(power.form), dt, p);
@@ -272,12 +295,19 @@ export function stepWorld(
   }
 
   // Moedas, Moedas Pokébola, checkpoint, morte e fim da fase (F5a).
-  const progress = stepProgress(world, hero, session, power.form, carry, events, dt);
+  let progress = stepProgress(world, hero, session, power.form, carry, events, dt);
+  // Chefe vencido (F5e): passado o tempo da queda, a fase acaba pela saída normal, sem estrelas.
+  if (boss && isBossCleared(boss, dt) && !progress.clear && hero.motion.state !== 'dead') {
+    progress = finishLevel(progress, { exit: 'normal', stars: 0, steps: 0 }, power.form, events);
+  }
 
   return {
     world: {
       ...world,
       ...progress,
+      level,
+      boss,
+      waves,
       collision,
       hero,
       hurt,

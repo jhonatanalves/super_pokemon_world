@@ -9,6 +9,8 @@ export const CAMERA = {
    * mantenha um múltiplo de 60 para a antecipação andar em px inteiros e o herói não tremer na tela.
    */
   lookaheadSpeed: 120,
+  /** Velocidade com que a câmera desliza até a arena do chefe ao travar nela (F5e); múltiplo de 60. */
+  lockSpeed: 120,
   /** Fração da rolagem da câmera aplicada a cada camada de fundo (0 = parada, 1 = junto com a fase). */
   parallaxFar: 0.25,
   parallaxNear: 0.5,

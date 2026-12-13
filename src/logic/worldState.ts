@@ -1,9 +1,12 @@
 import { createEnemy } from '../entities/EntityFactory';
+import { createHeavyBoss, type HeavyBoss, type Wave } from '../entities/bosses/HeavyBoss';
 import type { Enemy } from '../entities/enemies/Enemy';
 import { createPlacedItem, type PowerItem } from '../entities/items/PowerItem';
 import { createKey, type Key } from '../entities/items/Key';
+import { GAME_CONFIG } from '../config/game';
 import { createMount, type Mount } from '../entities/mounts/Mount';
 import type { Shot, Spark } from './attacks';
+import { isArenaObject, parseArena } from './bossFight';
 import { parseBlock, withBlocks, type Block } from './blocks';
 import type { Carried } from './carry';
 import type { GameContent } from './creatures';
@@ -86,6 +89,11 @@ export interface World {
   readonly clear: LevelClear | null;
   /** Roleta 3x3 da sala das 100 estrelas (F5c); null nas outras fases. */
   readonly roulette: Roulette | null;
+  /** Chefe (F5e) e a arena dele; null nas fases sem chefe. */
+  readonly boss: HeavyBoss | null;
+  readonly arena: Box | null;
+  /** Ondas de choque do chefe correndo pelo chão. */
+  readonly waves: readonly Wave[];
 }
 
 /** Faixa horizontal da tela, para acordar os inimigos. */
@@ -99,6 +107,8 @@ export function createWorld(
   level: Level,
   content: GameContent,
   session: Session,
+  /** Largura da tela: a arena do chefe precisa ter exatamente ela. */
+  screenWidth: number = GAME_CONFIG.width,
 ): { world: World; errors: string[] } {
   const blocks: Block[] = [];
   const items: Item[] = [];
@@ -108,8 +118,14 @@ export function createWorld(
   const enemies: Enemy[] = [];
   const errors: string[] = [];
   const exits = parseExits(level.objects);
+  const arena = parseArena(level.objects, screenWidth);
+  const bosses: HeavyBoss[] = [];
   for (const o of level.objects) {
-    if (isExitObject(o)) continue;
+    if (isExitObject(o) || isArenaObject(o)) continue;
+    if (content.bosses.has(o.type)) {
+      bosses.push(createHeavyBoss(o.type, objectFoot(o)));
+      continue;
+    }
     const block = parseBlock(o, level.tileSize, content.items);
     const item = block ? null : parseItem(o);
     const checkpoint = block || item ? null : parseCheckpoint(o);
@@ -130,6 +146,10 @@ export function createWorld(
   }
   if (checkpoints.length > 1) {
     throw new Error(`Mapa inválido: no máximo 1 checkpoint; tem ${checkpoints.length}`);
+  }
+  if (bosses.length > 1) throw new Error('Mapa inválido: no máximo 1 chefe');
+  if ((bosses.length === 1) !== (arena !== null)) {
+    throw new Error('Mapa inválido: o chefe e a arena precisam vir juntos');
   }
   const checkpoint = checkpoints[0] ?? null;
   const start: Point = session.checkpoint && checkpoint ? checkpoint.respawn : level.spawn;
@@ -165,6 +185,9 @@ export function createWorld(
     carry: null,
     clear: null,
     roulette: createRoulette(blocks),
+    boss: bosses[0] ?? null,
+    arena,
+    waves: [],
   };
   return { world, errors };
 }

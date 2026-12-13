@@ -81,11 +81,24 @@ export function stepProgress(
   }
   const carriedKey = carry?.kind === 'key' ? carriedBox(carry) : null;
   const clear = checkExit(world, world.steps, box, carriedKey, dt);
-  if (!clear) return { items, pokeballs, session, carry, clear, roulette };
-  session = { ...addStars(session, clear.stars), checkpoint: false, form };
+  const progress = { items, pokeballs, session, carry, clear: null, roulette };
+  return clear ? finishLevel(progress, clear, form, events) : progress;
+}
+
+/**
+ * A fase acabou (pela fita, pela fechadura ou vencendo o chefe): soma as estrelas, a forma
+ * `form` vai para a próxima fase (F5b), ela começa sem checkpoint e o herói larga o que leva.
+ */
+export function finishLevel(
+  progress: ProgressStep,
+  clear: LevelClear,
+  form: Form,
+  events: GameEvent[],
+): ProgressStep {
+  const session = { ...addStars(progress.session, clear.stars), checkpoint: false, form };
   const { exit, stars } = clear;
   events.push({ type: 'level-complete', exit, stars, totalStars: session.stars });
-  return { items, pokeballs, session, carry: null, clear, roulette };
+  return { ...progress, session, carry: null, clear };
 }
 
 /**

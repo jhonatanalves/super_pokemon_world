@@ -57,7 +57,7 @@
       "name": "Castelo",
       "x": 9,
       "y": 4,
-      "level": "level-test-f4",
+      "level": "level-castle-1",
       "exits": { "normal": ["castle>w2"] }
     },
     "w2-start": { "world": 2, "kind": "soon", "name": "Mundo 2", "x": 13, "y": 4 }

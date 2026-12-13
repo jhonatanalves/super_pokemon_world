@@ -3,7 +3,7 @@ import { FORMS, isPower, type Form, type Power } from './powerups';
 /**
  * Leitura de src/content/creatures.json: inimigos (por tipo de objeto do Tiled: nome,
  * comportamento e cor provisória), formas do herói (F4), itens de power-up (F4) e
- * montarias (F4c). Nomes de Pokémon e de itens só existem lá.
+ * montarias (F4c) e chefes (F5e). Nomes de Pokémon e de itens só existem lá.
  */
 
 export const BEHAVIORS = ['walker', 'shell', 'flyer', 'piper', 'dropper'] as const;
@@ -50,8 +50,22 @@ export interface MountInfo {
 /** Montarias por tipo de objeto do Tiled. */
 export type MountCatalog = ReadonlyMap<string, MountInfo>;
 
+/** Comportamento de chefe (F5e): heavy passeia, rola e dá pulos grandes. */
+export const BOSS_BEHAVIORS = ['heavy'] as const;
+export type BossBehavior = (typeof BOSS_BEHAVIORS)[number];
+
+export interface BossInfo {
+  readonly name: string;
+  readonly behavior: BossBehavior;
+  readonly color: number;
+}
+
+/** Chefes por tipo de objeto do Tiled. */
+export type BossCatalog = ReadonlyMap<string, BossInfo>;
+
 export interface GameContent {
   readonly creatures: Creatures;
+  readonly bosses: BossCatalog;
   readonly forms: FormCatalog;
   readonly items: ItemCatalog;
   readonly mounts: MountCatalog;
@@ -101,6 +115,19 @@ function parseEnemies(raw: Json): Creatures {
   return result;
 }
 
+function parseBosses(raw: Json): BossCatalog {
+  const result = new Map<string, BossInfo>();
+  for (const [type, value] of Object.entries(raw)) {
+    const { fields, name, color } = entry(`chefe "${type}"`, value);
+    const behavior = BOSS_BEHAVIORS.find((b) => b === fields.behavior);
+    if (!behavior) {
+      fail(`chefe "${type}": "behavior" precisa ser um de ${BOSS_BEHAVIORS.join(', ')}`);
+    }
+    result.set(type, { name, behavior, color });
+  }
+  return result;
+}
+
 function parseForms(raw: Json): FormCatalog {
   const unknown = Object.keys(raw).filter((k) => !FORMS.some((f) => f === k));
   if (unknown.length > 0) fail(`forma desconhecida em "heroForms": ${unknown.join(', ')}`);
@@ -143,6 +170,7 @@ export function parseContent(raw: unknown): GameContent {
   const json = raw as Json;
   return {
     creatures: parseEnemies(section(json, 'enemies')),
+    bosses: parseBosses(section(json, 'bosses')),
     forms: parseForms(section(json, 'heroForms')),
     items: parseItems(section(json, 'items')),
     mounts: parseMounts(section(json, 'mounts')),

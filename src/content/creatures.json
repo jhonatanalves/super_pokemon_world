@@ -6,6 +6,9 @@
     "bellsprout": { "name": "Bellsprout", "behavior": "piper", "color": "#a7f070" },
     "geodude": { "name": "Geodude", "behavior": "dropper", "color": "#94b0c2" }
   },
+  "bosses": {
+    "snorlax": { "name": "Snorlax", "behavior": "heavy", "color": "#257179" }
+  },
   "heroForms": {
     "small": { "name": "Pichu", "color": "#ffcd75" },
     "big": { "name": "Pikachu", "color": "#ef7d57" },
