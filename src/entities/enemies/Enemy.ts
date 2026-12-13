@@ -4,12 +4,13 @@ import type { Box } from '../../logic/tileCollision';
 import { centerX, type EnemyContext } from './EnemyBase';
 import { stepDropper, type DropperEnemy } from './DropperEnemy';
 import { killFlyer, stepFlyer, type FlyerEnemy } from './FlyerEnemy';
+import { killLeaper, stepLeaper, type LeaperEnemy } from './LeaperEnemy';
 import { killPiper, piperVisibleBox, stepPiper, type PiperEnemy } from './PiperEnemy';
 import { kickShell, killShell, stepShell, stompShell, type ShellEnemy } from './ShellEnemy';
 import { killWalker, stepWalker, stompWalker, type WalkerEnemy } from './WalkerEnemy';
 
 /** Todo inimigo da fase; `behavior` diz qual classe (vem de creatures.json). */
-export type Enemy = WalkerEnemy | ShellEnemy | FlyerEnemy | PiperEnemy | DropperEnemy;
+export type Enemy = WalkerEnemy | ShellEnemy | FlyerEnemy | PiperEnemy | DropperEnemy | LeaperEnemy;
 
 /** O que acontece quando o herói encosta num inimigo sem pisar nele. */
 export type TouchEffect = 'hurt' | 'kick' | 'none';
@@ -26,6 +27,8 @@ export function stepEnemy(e: Enemy, ctx: EnemyContext): Enemy {
       return stepPiper(e, ctx);
     case 'dropper':
       return stepDropper(e, ctx);
+    case 'leaper':
+      return stepLeaper(e, ctx);
   }
 }
 
@@ -55,7 +58,9 @@ export function activateEnemy(e: Enemy, heroX: number): Enemy {
   return { ...e, active: true };
 }
 
+/** O peixe (leaper) só pode ser pisado fora da água, no salto (F6a). */
 export function canBeStomped(e: Enemy): boolean {
+  if (e.behavior === 'leaper') return e.state === 'leap';
   return e.behavior === 'walker' || e.behavior === 'shell' || e.behavior === 'flyer';
 }
 
@@ -68,6 +73,8 @@ export function stompEnemy(e: Enemy, heroX: number): Enemy {
       return stompShell(e, heroX);
     case 'flyer':
       return killFlyer(e);
+    case 'leaper':
+      return killLeaper(e);
     default:
       return e;
   }
@@ -87,7 +94,12 @@ export function touchEnemy(e: Enemy, heroX: number): { enemy: Enemy; effect: Tou
 
 /** A montaria consegue engolir (F4c): os que andam ou voam soltos; não o do cano nem o do teto. */
 export function canBeSwallowed(e: Enemy): boolean {
-  return e.behavior === 'walker' || e.behavior === 'shell' || e.behavior === 'flyer';
+  return (
+    e.behavior === 'walker' ||
+    e.behavior === 'shell' ||
+    e.behavior === 'flyer' ||
+    e.behavior === 'leaper'
+  );
 }
 
 /** Ataques o derrotam (só o dropper é imune). */
@@ -113,6 +125,8 @@ export function hitByAttack(e: Enemy): Enemy {
       return killFlyer(e);
     case 'piper':
       return killPiper(e);
+    case 'leaper':
+      return killLeaper(e);
     case 'dropper':
       return e;
   }

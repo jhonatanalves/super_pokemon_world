@@ -8,6 +8,8 @@ import { loadWorlds } from '../systems/Worlds';
 /** Dados da pausa: o jogo como estava ao sair do mapa (é o que "Salvar" grava). */
 export interface PauseData {
   readonly game: GameState;
+  /** Fase de teste do título (F6a): sem "Salvar", e "Sair da fase" volta ao título. */
+  readonly test?: boolean;
 }
 
 /** Pedido da pausa para a fase, ao voltar a ela (evento `resume` do Phaser). */
@@ -38,8 +40,8 @@ export class PauseScene extends Phaser.Scene {
     this.gameState = data.game;
     this.saves = new SaveSystem(loadWorlds());
     this.menu = new MenuView(this, LABELS, new InputSystem(this));
-    const options: PauseOption[] = ['continue', 'save'];
-    if (canExitLevel(data.game)) options.push('exit');
+    const options: PauseOption[] = data.test ? ['continue', 'exit'] : ['continue', 'save'];
+    if (!data.test && canExitLevel(data.game)) options.push('exit');
     this.menu.open(options, 'PAUSA');
   }
 

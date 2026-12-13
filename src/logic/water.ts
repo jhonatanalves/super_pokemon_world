@@ -16,6 +16,20 @@ export function inWater(level: Level, box: Box): boolean {
   return isWaterAt(level, box.x + box.width / 2, box.y + box.height / 2);
 }
 
+/**
+ * Sentido da correnteza (F6a) sob o centro do corpo: -1 empurra para a esquerda, 1 para a
+ * direita, 0 sem correnteza (ou fora da água).
+ */
+export function currentAt(level: Level, box: Box): -1 | 0 | 1 {
+  const s = level.tileSize;
+  const tile = tileAt(
+    level,
+    Math.floor((box.x + box.width / 2) / s),
+    Math.floor((box.y + box.height / 2) / s),
+  );
+  return tile.kind === 'water' ? (tile.current ?? 0) : 0;
+}
+
 /** Nadando com a cabeça fora d'água: o pulo daqui sai da água. */
 export function atSurface(level: Level, box: Box): boolean {
   return inWater(level, box) && !isWaterAt(level, box.x + box.width / 2, box.y);

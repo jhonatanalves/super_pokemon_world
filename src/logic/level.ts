@@ -19,7 +19,11 @@ export type TileShape =
   | { readonly kind: 'solid' }
   | { readonly kind: 'oneWay' }
   | { readonly kind: 'hidden' }
-  | { readonly kind: 'water' }
+  | {
+      readonly kind: 'water';
+      /** Correnteza (F6a): sentido em que empurra quem nada nela; sem ela, água parada. */
+      readonly current?: -1 | 1;
+    }
   | { readonly kind: 'slope'; readonly left: number; readonly right: number };
 
 export interface Point {
@@ -131,8 +135,16 @@ function parseShape(props: Map<string, unknown>, tileSize: number, what: string)
   switch (shape) {
     case 'solid':
     case 'oneWay':
-    case 'water':
       return { kind: shape };
+    case 'water': {
+      // Correnteza (F6a): propriedade "current" com "left" ou "right"; a velocidade fica em physics.ts.
+      const current = props.get('current');
+      if (current === undefined) return { kind: 'water' };
+      if (current !== 'left' && current !== 'right') {
+        fail(`${what}: "current" precisa ser "left" ou "right"`);
+      }
+      return { kind: 'water', current: current === 'left' ? -1 : 1 };
+    }
     case 'slope': {
       const left = props.get('left');
       const right = props.get('right');

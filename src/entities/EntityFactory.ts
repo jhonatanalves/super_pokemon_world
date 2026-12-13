@@ -3,6 +3,7 @@ import { objectFoot, type LevelObject, type Point } from '../logic/level';
 import { createDropper } from './enemies/DropperEnemy';
 import type { Enemy } from './enemies/Enemy';
 import { createFlyer } from './enemies/FlyerEnemy';
+import { createLeaper } from './enemies/LeaperEnemy';
 import { createPiper } from './enemies/PiperEnemy';
 import { createShell } from './enemies/ShellEnemy';
 import { createWalker } from './enemies/WalkerEnemy';
@@ -16,6 +17,7 @@ const CONSTRUCTORS: {
   flyer: createFlyer,
   piper: createPiper,
   dropper: createDropper,
+  leaper: createLeaper,
 };
 
 export type SpawnResult =

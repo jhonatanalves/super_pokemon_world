@@ -20,7 +20,12 @@
       "PowerShell(Get-Content src\\\\config\\\\controls.ts | Select-Object -First 33; Select-String src\\\\logic\\\\save.ts,src\\\\logic\\\\worldMap.ts -Pattern 'SAVE_VERSION =|export function exitKey' -Context 0,3 | % { $_.Line; $_.Context.PostContext }; Select-String vite.config.ts -Pattern 'port|base')",
       "PowerShell($sp=\"$env:TEMP\\\\claude\\\\s\\\\197955885971\\\\scratchpad\"; Start-Process -FilePath \"cmd.exe\" -ArgumentList \"/c npx vite --port 5199 --strictPort > `\"$sp\\\\vite.log`\" 2>&1\" -WindowStyle Hidden; Start-Process -FilePath \"C:\\\\Program Files \\(x86\\)\\\\Google\\\\Chrome\\\\Application\\\\chrome.exe\" -ArgumentList \"--headless=new\",\"--remote-debugging-port=9333\",\"--user-data-dir=$sp\\\\chrome-prof\",\"--window-size=1024,896\",\"about:blank\" -WindowStyle Hidden; Start-Sleep 5; \\(Invoke-WebRequest http://127.0.0.1:9333/json -UseBasicParsing\\).Content | Select-Object -First 1; \\(Invoke-WebRequest http://localhost:5199/ -UseBasicParsing\\).StatusCode)",
       "PowerShell(Get-Content \"$env:TEMP\\\\claude\\\\s\\\\197955885971\\\\scratchpad\\\\vite.log\" -Tail 10; try { \\(Invoke-WebRequest http://localhost:5199/ -UseBasicParsing\\).StatusCode } catch { $_.Exception.Message }; try { \\(Invoke-WebRequest http://127.0.0.1:5199/ -UseBasicParsing\\).StatusCode } catch { $_.Exception.Message })",
-      "PowerShell($sp=\"$env:TEMP\\\\claude\\\\s\\\\197955885971\\\\scratchpad\"; New-Item -ItemType Directory -Force \"$sp\\\\shots\" | Out-Null; node \"$sp\\\\cdp-castle.mjs\" \"$sp\\\\shots\")"
+      "PowerShell($sp=\"$env:TEMP\\\\claude\\\\s\\\\197955885971\\\\scratchpad\"; New-Item -ItemType Directory -Force \"$sp\\\\shots\" | Out-Null; node \"$sp\\\\cdp-castle.mjs\" \"$sp\\\\shots\")",
+      "PowerShell(Add-Type -A System.IO.Compression.FileSystem; foreach\\($f in 'planejamento','PROMPTS_E_TESTES'\\){ $z=[IO.Compression.ZipFile]::OpenRead\\(\"docs\\\\$f.docx\"\\); $e=$z.GetEntry\\('word/document.xml'\\); $r=New-Object IO.StreamReader\\($e.Open\\(\\)\\); $x=$r.ReadToEnd\\(\\); $z.Dispose\\(\\); $t=\\($x -replace '</w:p>',\"`n\" -replace '<[^>]+>',''\\); $t | Out-File -Encoding utf8 \"C:\\\\Users\\\\jhonatan.alves\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\569793593107\\\\scratchpad\\\\$f.txt\" }; git log --oneline | Select-Object -First 15)",
+      "PowerShell(git checkout -- src/entities/enemies/Enemy.ts src/entities/EntityFactory.ts src/logic/creatures.ts src/content/creatures.json)",
+      "PowerShell(npx prettier --check src tests 2>&1)",
+      "PowerShell(node \"C:\\\\Users\\\\jhonatan.alves\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\569793593107\\\\scratchpad\\\\paint.mjs\" public/assets/tiles/test-tiles.png)",
+      "PowerShell(node scripts/gen-world2.mjs)"
     ]
   }
 }

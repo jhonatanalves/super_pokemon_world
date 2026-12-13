@@ -12,7 +12,7 @@ import {
 } from './heroMotion';
 import type { Level, Point } from './level';
 import { moveBody, type Box, type Cell } from './tileCollision';
-import { atSurface, inWater, withWaterFloor } from './water';
+import { atSurface, currentAt, inWater, withWaterFloor } from './water';
 
 /** Ajustes do corpo vindos do power-up ou da montaria (F4c). */
 export interface HeroMods {
@@ -90,7 +90,9 @@ export function stepHeroBody(
     : null;
   const motion = stepHero(prev.motion, input, prev.contacts, dt, p, SLOPE_SPEED, swim);
   const ground = mods.waterFloor ? withWaterFloor(level) : level;
-  const moved = moveBody(ground, box, motion.vx * dt, motion.vy * dt, {
+  // Correnteza (F6a): empurra quem nada; não muda a velocidade do herói, só o deslocamento.
+  const push = swim ? currentAt(level, box) * p.currentSpeed : 0;
+  const moved = moveBody(ground, box, (motion.vx + push) * dt, motion.vy * dt, {
     grounded: prev.contacts.ground,
     stepUp: p.slopeStepUp,
     snap: p.groundSnap,

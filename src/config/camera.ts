@@ -2,6 +2,11 @@
 export const CAMERA = {
   /** Largura da zona morta: o herói anda isso sem a câmera acompanhar. */
   deadZoneWidth: 16,
+  /**
+   * Altura da zona morta vertical (F6a, fases com mais de 1 tela de altura): o herói sobe e
+   * desce isso sem a câmera acompanhar. Com 1 tela de altura a câmera fica parada de qualquer jeito.
+   */
+  deadZoneHeight: 48,
   /** Quanto a câmera se adianta na direção em que o herói avança. */
   lookahead: 32,
   /**

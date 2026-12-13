@@ -68,6 +68,11 @@ export const PHYSICS = {
   swimGravity: 300,
   swimMaxFall: 60,
   swimStroke: 150,
+  /**
+   * Correnteza (F6a): velocidade somada ao deslocamento de quem nada num tile de correnteza.
+   * Menor que swimSpeed, para dar para nadar contra ela devagar.
+   */
+  currentSpeed: 40,
 } as const;
 
 export type PhysicsConfig = { readonly [K in keyof typeof PHYSICS]: number };

@@ -52,6 +52,23 @@ export const ENEMIES = {
     groundTime: 1,
     riseSpeed: 32,
   },
+  /**
+   * Nada de um lado para o outro e, de tempos em tempos, salta da água em arco (F6a, papel do
+   * Cheep Cheep). O salto é um arco fixo que atravessa o cenário e termina na altura de onde saiu.
+   */
+  leaper: {
+    width: 16,
+    height: 16,
+    swimSpeed: 24,
+    /** Distância máxima, para cada lado, do ponto inicial, nadando. */
+    range: 32,
+    /** Tempo nadando entre um salto e o próximo. */
+    swimTime: 2,
+    /** Velocidade inicial do salto: para cima e para o lado em que está virado. */
+    leapSpeedY: 300,
+    leapSpeedX: 48,
+    gravity: 600,
+  },
 } as const;
 
 export type EnemiesConfig = typeof ENEMIES;

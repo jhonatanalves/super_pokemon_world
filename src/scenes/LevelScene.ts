@@ -37,6 +37,11 @@ export interface LevelData {
    * aparecendo quando a sala acabar.
    */
   readonly opened?: readonly string[];
+  /**
+   * Fase de teste aberta pelo título (provisório, F6a): não passa pelo mapa, para nunca
+   * salvar por cima do jogo salvo. Morrendo, recomeça; vencendo ou sem vidas, volta ao título.
+   */
+  readonly test?: boolean;
 }
 
 /**
@@ -50,6 +55,7 @@ export class LevelScene extends Phaser.Scene {
   private gameState!: GameState;
   private levelKey = '';
   private opened: readonly string[] = [];
+  private test = false;
   /** A pausa pediu para sair da fase. */
   private exitRequested = false;
   private content!: GameContent;
@@ -73,6 +79,7 @@ export class LevelScene extends Phaser.Scene {
     this.gameState = data.game;
     this.levelKey = data.level;
     this.opened = data.opened ?? [];
+    this.test = data.test ?? false;
     this.exitRequested = false;
     const cached = this.cache.tilemap.get(this.levelKey) as { data?: unknown } | undefined;
     const level = parseLevel(cached?.data, GAME_CONFIG.tileSize);
@@ -122,7 +129,7 @@ export class LevelScene extends Phaser.Scene {
     // Pausa: a fase para até a PauseScene a retomar. No fim da fase e na morte, não pausa.
     const playing = !this.world.clear && this.world.hero.motion.state !== 'dead';
     if (playing && !this.exitRequested && this.controls.justPressed('pause')) {
-      const pause: PauseData = { game: this.gameState };
+      const pause: PauseData = { game: this.gameState, test: this.test };
       this.scene.launch('PauseScene', pause);
       this.scene.pause();
       return;
@@ -159,6 +166,19 @@ export class LevelScene extends Phaser.Scene {
       const back: MapData = { game: this.gameState, outcome, opened: this.opened };
       this.scene.stop('HudScene');
       const gameOver = outcome.kind === 'death' && isGameOver(session);
+      if (this.test) {
+        if (outcome.kind === 'death' && !gameOver) {
+          const again: LevelData = {
+            game: { ...this.gameState, session: outcome.session },
+            level: this.levelKey,
+            test: true,
+          };
+          this.scene.restart(again);
+        } else {
+          this.scene.start('TitleScene');
+        }
+        return;
+      }
       this.scene.start(gameOver ? 'GameOverScene' : 'WorldMapScene', back);
       return;
     }

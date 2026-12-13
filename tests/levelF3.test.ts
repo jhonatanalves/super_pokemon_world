@@ -28,7 +28,8 @@ describe('fase de teste da F3', () => {
 
   it('tem todos os inimigos da F3', () => {
     const behaviors = new Set(world.enemies.map((e) => e.behavior));
-    expect([...behaviors].sort()).toEqual([...BEHAVIORS].sort());
+    // Os comportamentos da F3; os que vieram depois (o peixe da F6a) não estão nesta fase.
+    expect([...behaviors].sort()).toEqual(['dropper', 'flyer', 'piper', 'shell', 'walker']);
   });
 
   it('tem os blocos ?, tijolo, nota e invisível', () => {

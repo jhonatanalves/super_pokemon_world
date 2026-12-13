@@ -6,7 +6,7 @@ import { FORMS, isPower, type Form, type Power } from './powerups';
  * montarias (F4c) e chefes (F5e). Nomes de Pokémon e de itens só existem lá.
  */
 
-export const BEHAVIORS = ['walker', 'shell', 'flyer', 'piper', 'dropper'] as const;
+export const BEHAVIORS = ['walker', 'shell', 'flyer', 'piper', 'dropper', 'leaper'] as const;
 export type Behavior = (typeof BEHAVIORS)[number];
 
 export interface Creature {

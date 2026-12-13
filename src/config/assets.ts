@@ -13,7 +13,11 @@ export const ASSETS = {
     'level-1-5': 'assets/levels/1-5.json',
     'level-castle-1': 'assets/levels/castle-1.json',
     'level-bonus': 'assets/levels/bonus.json',
+    /** Fase de teste da água (F6a), aberta pelo título até as fases do Mundo 2 (F6b). */
+    'level-test-f6a': 'assets/levels/test-f6a.json',
   },
+  /** Fase que a opção "TESTE F6A" do título abre (provisória, F6a). */
+  testLevel: 'level-test-f6a',
   /** Sala da roleta das 100 estrelas (F5c). */
   bonusLevel: 'level-bonus',
   testTiles: { key: 'tiles-test', url: 'assets/tiles/test-tiles.png' },
