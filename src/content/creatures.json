@@ -8,7 +8,8 @@
     "magikarp": { "name": "Magikarp", "behavior": "leaper", "color": "#ef7d57" }
   },
   "bosses": {
-    "snorlax": { "name": "Snorlax", "behavior": "heavy", "color": "#257179" }
+    "snorlax": { "name": "Snorlax", "behavior": "heavy", "color": "#257179" },
+    "gyarados": { "name": "Gyarados", "behavior": "serpent", "color": "#3b5dc9" }
   },
   "heroForms": {
     "small": { "name": "Pichu", "color": "#ffcd75" },

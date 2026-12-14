@@ -23,7 +23,7 @@ import {
   type Spark,
 } from './attacks';
 import { blockIndexAt, hitBlock, isOnNoteBlock, tickBlocks, withBlocks } from './blocks';
-import { isBossCleared, stepHeavyBoss } from '../entities/bosses/HeavyBoss';
+import { bossCleared, stepBoss } from '../entities/bosses/Boss';
 import { blockedByBoss, bossContacts, heroInArena, stepWaves, withArenaWall } from './bossFight';
 import { releaseCarried, stepCarry } from './carry';
 import { attackArea, heroContacts, projectileHits, shellHits } from './combat';
@@ -229,7 +229,7 @@ export function stepWorld(
       level = withArenaWall(level, world.arena);
       collision = withArenaWall(collision, world.arena);
     }
-    const stepped = stepHeavyBoss(boss, collision, heroX, dt);
+    const stepped = stepBoss(boss, collision, heroX, dt);
     boss = stepped.boss;
     waves = [...stepWaves(waves, collision, world.arena, dt), ...stepped.waves];
     sparks = blockedByBoss(boss, sparks);
@@ -297,7 +297,7 @@ export function stepWorld(
   // Moedas, Moedas Pokébola, checkpoint, morte e fim da fase (F5a).
   let progress = stepProgress(world, hero, session, power.form, carry, events, dt);
   // Chefe vencido (F5e): passado o tempo da queda, a fase acaba pela saída normal, sem estrelas.
-  if (boss && isBossCleared(boss, dt) && !progress.clear && hero.motion.state !== 'dead') {
+  if (boss && bossCleared(boss, dt) && !progress.clear && hero.motion.state !== 'dead') {
     progress = finishLevel(progress, { exit: 'normal', stars: 0, steps: 0 }, power.form, events);
   }
 

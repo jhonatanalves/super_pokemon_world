@@ -190,4 +190,7 @@ export const BOSS_ART = {
   blinkSteps: 4,
   wave: 0xffcd75,
   wall: 0x566c86,
+  /** Chefe serpente (F6c): sombra quando submerso e a parte abaixo da superfície. */
+  shadow: 0x1a1c2c,
+  shadowAlpha: 0.45,
 } as const;

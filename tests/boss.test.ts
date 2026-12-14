@@ -32,7 +32,9 @@ const castle = built.world;
 const arena = castle.arena!;
 const closed = withArenaWall(castle.collision, arena);
 
-const awake = (b: HeavyBoss = castle.boss!): HeavyBoss => ({ ...b, active: true });
+// O chefe do castelo 1 é o pesado (desde a F6c, World.boss é qualquer chefe).
+const castleBoss = castle.boss as HeavyBoss;
+const awake = (b: HeavyBoss = castleBoss): HeavyBoss => ({ ...b, active: true });
 const box = (x: number, y: number, width = 16, height = 16) => ({ x, y, width, height });
 /** Herói caindo bem em cima da cabeça do chefe. */
 const above = (b: HeavyBoss) => box(b.x + 8, b.y - 14);
@@ -252,7 +254,11 @@ describe('chefe pesado (F5e)', () => {
       for (let hit = 0; hit < BOSSES.hits; hit++) {
         // Espera o chefe poder ser pisado e no chão, e solta o herói em cima da cabeça.
         sim.world = { ...sim.world, hurt: waiting };
-        sim.until(NO_INPUT, (w) => canStompBoss(w.boss!) && w.boss!.ground, stepsFor(20));
+        sim.until(
+          NO_INPUT,
+          (w) => canStompBoss(w.boss as HeavyBoss) && (w.boss as HeavyBoss).ground,
+          stepsFor(20),
+        );
         const b = sim.world.boss!;
         sim.world = {
           ...sim.world,

@@ -36,6 +36,15 @@ export function testGameAt(data: WorldsData, world: number, node: string): GameS
   return { ...newGame(data), cleared, node };
 }
 
+/**
+ * Jogo de teste no checkpoint de uma fase (provisório, opção "TESTE CHEFE 2" do título): o
+ * herói em `node`, com o checkpoint dessa fase já tocado.
+ */
+export function testGameAtCheckpoint(data: WorldsData, world: number, node: string): GameState {
+  const state = testGameAt(data, world, node);
+  return { ...state, session: { ...state.session, checkpoint: true }, checkpointNode: node };
+}
+
 /** Sessão com que a fase do nó começa: o checkpoint só vale se foi tocado nesta mesma fase. */
 export function enterLevel(state: GameState, nodeId: string): Session {
   const checkpoint = state.session.checkpoint && state.checkpointNode === nodeId;

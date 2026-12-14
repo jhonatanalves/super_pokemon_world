@@ -50,8 +50,11 @@ export interface MountInfo {
 /** Montarias por tipo de objeto do Tiled. */
 export type MountCatalog = ReadonlyMap<string, MountInfo>;
 
-/** Comportamento de chefe (F5e): heavy passeia, rola e dá pulos grandes. */
-export const BOSS_BEHAVIORS = ['heavy'] as const;
+/**
+ * Comportamento de chefe: heavy (F5e) passeia, rola e dá pulos grandes; serpent (F6c) sobe
+ * de uma piscina, cospe jatos e salta de uma borda à outra.
+ */
+export const BOSS_BEHAVIORS = ['heavy', 'serpent'] as const;
 export type BossBehavior = (typeof BOSS_BEHAVIORS)[number];
 
 export interface BossInfo {

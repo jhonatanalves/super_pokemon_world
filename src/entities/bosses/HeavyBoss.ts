@@ -25,6 +25,7 @@ export type BossMode = 'walk' | 'hop' | 'roll' | 'dizzy' | 'leap' | 'rest' | 'hu
 export type BossPhase = 1 | 2 | 3;
 
 export interface HeavyBoss extends Box {
+  readonly behavior: 'heavy';
   /** Tipo do objeto no Tiled; chave dos chefes em creatures.json (nome e cor). */
   readonly creature: string;
   /** Acorda quando o herói entra na arena. */
@@ -53,6 +54,7 @@ export function createHeavyBoss(
 ): HeavyBoss {
   const { width, height } = c.heavy;
   return {
+    behavior: 'heavy',
     creature,
     x: foot.x - width / 2,
     y: foot.y - height,

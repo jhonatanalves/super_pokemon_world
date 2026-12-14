@@ -29,6 +29,33 @@ export const BOSSES = {
     leapsBeforeRest: 3,
     restTime: 1.5,
   },
+  /**
+   * Serpente da piscina (F6c). Fica numa piscina no meio da arena e sobe por uma das bordas;
+   * só o pisão na cabeça exposta conta.
+   */
+  serpent: {
+    width: 24,
+    height: 32,
+    /** Quanto o corpo fica acima da superfície com a cabeça exposta. */
+    headAbove: 24,
+    /** Submerso, o topo fica esta distância abaixo da superfície. */
+    underDepth: 8,
+    riseSpeed: 96,
+    diveSpeed: 96,
+    /** Afundado do defeated: mais devagar. */
+    sinkSpeed: 24,
+    /** Submerso entre uma subida e a próxima. */
+    underTime: 1.2,
+    /** Fases 1 e 2: tempo com a cabeça exposta. Na fase 2, cospe o jato ao chegar em cima. */
+    exposedTime: 2,
+    /** Fase 3: cansado, exposto, depois do salto. */
+    tiredTime: 1.5,
+    /** Fase 3: salto de uma borda da piscina à outra. */
+    leapSpeed: 360,
+    gravity: 900,
+    /** Distância das bordas da piscina em que ele sobe. */
+    edgeGap: 2,
+  },
   /** Onda de choque que corre pelo chão quando o chefe cai de um pulo. */
   wave: { width: 8, height: 8, speed: 90 },
 } as const;

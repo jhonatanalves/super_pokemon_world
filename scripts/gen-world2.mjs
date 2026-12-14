@@ -1,5 +1,5 @@
-// Gera as fases do Mundo 2 (Costa Celeste): public/assets/levels/2-1.json a 2-5.json (F6b)
-// e a fase de teste da água, test-f6a.json (F6a: 2 telas de altura, correnteza e Magikarps).
+// Gera as fases do Mundo 2 (Costa Celeste): public/assets/levels/2-1.json a 2-5.json (F6b),
+// o castelo com o chefe, castle-2.json (F6c), e a fase de teste da água, test-f6a.json (F6a: 2 telas de altura, correnteza e Magikarps).
 // Uso, na raiz do projeto: node scripts/gen-world2.mjs
 // Atenção: regrava os arquivos gerados. Mudanças feitas no Tiled nessas fases se perdem.
 import fs from 'node:fs';
@@ -390,6 +390,33 @@ levels['2-5'] = level(240, 14)
   .ground(208, 239, LAND)
   .enemies('rattata', LAND, 216, 224)
   .goal(232, LAND);
+
+// Castelo do Mundo 2 (F6c · 80 tiles = 5 telas): corredor de 4 telas com piscinas, Magikarps
+// e Shellders, 2 blocos ? com Fruta Oran e o checkpoint antes da arena. Arena na última tela
+// (colunas 64 a 79): chão dos dois lados e a piscina do chefe no meio (colunas 69 a 74, 4
+// tiles de fundo), com a superfície no nível do chão. O retângulo do chefe é a piscina. Sem
+// fita e sem Moedas Pokébola: a fase acaba ao vencer o chefe.
+levels['castle-2'] = level(80, 14)
+  .ground(0, 79, LAND)
+  .wall(0, 79, 0, 0)
+  .spawn(3, LAND)
+  .q(8, 5, 'oran-berry')
+  .enemies('rattata', LAND, 14)
+  .pool(18, 25, ...SEA)
+  .enemies('magikarp', 12, 21)
+  .wall(28, 29, LAND - 2, LAND - 1)
+  .enemies('shellder', LAND, 34)
+  .pool(38, 47, ...SEA)
+  .enemies('magikarp', 12, 40, 45)
+  .coins(39, 46, 5)
+  .q(52, 5, 'oran-berry')
+  .enemies('shellder', LAND, 55)
+  .checkpoint(60, LAND)
+  // Arena.
+  .pool(69, 74, ...SEA)
+  .wall(79, 79, 1, LAND - 1)
+  .obj('boss-arena', 64, 0, 16, 14)
+  .obj('gyarados', 69, LAND, 6, 4);
 
 for (const [name, L] of Object.entries(levels)) {
   const file = path.join(root, 'public/assets/levels', `${name}.json`);

@@ -1,5 +1,6 @@
 import { createEnemy } from '../entities/EntityFactory';
-import { createHeavyBoss, type HeavyBoss, type Wave } from '../entities/bosses/HeavyBoss';
+import { createBoss, type Boss } from '../entities/bosses/Boss';
+import type { Wave } from '../entities/bosses/HeavyBoss';
 import type { Enemy } from '../entities/enemies/Enemy';
 import { createPlacedItem, type PowerItem } from '../entities/items/PowerItem';
 import { createKey, type Key } from '../entities/items/Key';
@@ -90,7 +91,7 @@ export interface World {
   /** Roleta 3x3 da sala das 100 estrelas (F5c); null nas outras fases. */
   readonly roulette: Roulette | null;
   /** Chefe (F5e) e a arena dele; null nas fases sem chefe. */
-  readonly boss: HeavyBoss | null;
+  readonly boss: Boss | null;
   readonly arena: Box | null;
   /** Ondas de choque do chefe correndo pelo chão. */
   readonly waves: readonly Wave[];
@@ -119,11 +120,12 @@ export function createWorld(
   const errors: string[] = [];
   const exits = parseExits(level.objects);
   const arena = parseArena(level.objects, screenWidth);
-  const bosses: HeavyBoss[] = [];
+  const bosses: Boss[] = [];
   for (const o of level.objects) {
     if (isExitObject(o) || isArenaObject(o)) continue;
-    if (content.bosses.has(o.type)) {
-      bosses.push(createHeavyBoss(o.type, objectFoot(o)));
+    const bossInfo = content.bosses.get(o.type);
+    if (bossInfo) {
+      bosses.push(createBoss(bossInfo.behavior, o.type, o));
       continue;
     }
     const block = parseBlock(o, level.tileSize, content.items);

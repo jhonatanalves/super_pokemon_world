@@ -1,11 +1,12 @@
 import { BOSSES, type BossesConfig } from '../config/bosses';
 import {
-  bossHarms,
-  canStompBoss,
-  hitBoss,
-  type HeavyBoss,
-  type Wave,
-} from '../entities/bosses/HeavyBoss';
+  bossBody,
+  bossCanBeStomped,
+  bossTouchHurts,
+  hitAnyBoss,
+  type Boss,
+} from '../entities/bosses/Boss';
+import type { Wave } from '../entities/bosses/HeavyBoss';
 import { tileAt, type Level, type LevelObject } from './level';
 import { isStomp } from './stomp';
 import { overlaps, type Box } from './tileCollision';
@@ -78,28 +79,26 @@ export function stepWaves(
  * é um acerto (`stomped` pede o quique). Encostar no corpo ou numa onda machuca.
  */
 export function bossContacts(
-  boss: HeavyBoss,
+  boss: Boss,
   waves: readonly Wave[],
   hero: Box,
   vy: number,
   star: boolean,
-): { boss: HeavyBoss; stomped: boolean; hurt: boolean } {
+): { boss: Boss; stomped: boolean; hurt: boolean } {
   if (star) return { boss, stomped: false, hurt: false };
   const touchingWave = waves.some((w) => overlaps(hero, w));
   if (!boss.active || !overlaps(hero, boss)) {
     return { boss, stomped: false, hurt: touchingWave };
   }
-  if (canStompBoss(boss) && isStomp(hero, vy, boss)) {
-    return { boss: hitBoss(boss), stomped: true, hurt: false };
+  if (bossCanBeStomped(boss) && isStomp(hero, vy, boss)) {
+    return { boss: hitAnyBoss(boss), stomped: true, hurt: false };
   }
-  return { boss, stomped: false, hurt: touchingWave || bossHarms(boss) };
+  return { boss, stomped: false, hurt: touchingWave || bossTouchHurts(boss) };
 }
 
-/** Faíscas e cuspe batem no chefe e somem, sem machucá-lo. */
-export function blockedByBoss<P extends Box>(
-  boss: HeavyBoss | null,
-  projectiles: readonly P[],
-): P[] {
-  if (!boss?.active) return [...projectiles];
-  return projectiles.filter((pr) => !overlaps(pr, boss));
+/** Faíscas e cuspe batem no chefe e somem, sem machucá-lo (o submerso não é atingido). */
+export function blockedByBoss<P extends Box>(boss: Boss | null, projectiles: readonly P[]): P[] {
+  const body = boss && bossBody(boss);
+  if (!body) return [...projectiles];
+  return projectiles.filter((pr) => !overlaps(pr, body));
 }

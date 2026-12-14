@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { ROULETTE } from '../config/goal';
-import { bossPhase } from '../entities/bosses/HeavyBoss';
+import { phaseOf } from '../entities/bosses/Boss';
+import type { SerpentBoss } from '../entities/bosses/SerpentBoss';
 import { arenaWallCol } from '../logic/bossFight';
 import {
   BOSS_ART,
@@ -165,6 +166,10 @@ export class WorldView {
     const info = this.content.bosses.get(boss.creature);
     if (!info) return;
     if (boss.mode === 'hurt' && Math.floor(boss.modeSteps / BOSS_ART.blinkSteps) % 2 === 1) return;
+    if (boss.behavior === 'serpent') {
+      this.drawSerpent(boss, info.color);
+      return;
+    }
     let box: Box = boss;
     if (boss.mode === 'roll') box = bottomPart(box, BOSS_ART.rollHeight);
     const x = Math.round(box.x);
@@ -179,7 +184,7 @@ export class WorldView {
       box.width - 12,
       box.height / 2 - 2,
     );
-    const stripe = BOSS_ART.phaseColors[bossPhase(boss) - 1];
+    const stripe = BOSS_ART.phaseColors[phaseOf(boss) - 1];
     g.fillStyle(stripe, alpha).fillRect(x + 6, bellyTop, box.width - 12, 3);
     if (boss.mode === 'roll') return;
     const closed = boss.mode === 'dizzy' || boss.mode === 'rest' || boss.mode === 'defeated';
@@ -189,6 +194,35 @@ export class WorldView {
     g.fillStyle(BOSS_ART.eye, alpha);
     g.fillRect(front, eyeY, 3, eyeH);
     g.fillRect(front + 5, eyeY, 3, eyeH);
+  }
+
+  /**
+   * Chefe serpente (F6c), provisório: corpo na cor do chefe, a faixa da fase de ataque logo
+   * abaixo da cabeça e os olhos na frente. Submerso, só uma sombra escura na água; vencido,
+   * apagado. O que fica abaixo da superfície é desenhado mais escuro.
+   */
+  private drawSerpent(boss: SerpentBoss, color: number): void {
+    const g = this.g;
+    const x = Math.round(boss.x);
+    const y = Math.round(boss.y);
+    const surface = boss.pool.surface;
+    if (boss.mode === 'under') {
+      g.fillStyle(BOSS_ART.shadow, BOSS_ART.shadowAlpha).fillRect(x, surface + 2, boss.width, 4);
+      return;
+    }
+    const alpha = boss.mode === 'defeated' ? EFFECTS.defeatedAlpha : 1;
+    g.fillStyle(OBJECT_COLORS.enemyOutline, alpha).fillRect(x, y, boss.width, boss.height);
+    g.fillStyle(color, alpha).fillRect(x + 1, y + 1, boss.width - 2, boss.height - 2);
+    const stripe = BOSS_ART.phaseColors[phaseOf(boss) - 1];
+    g.fillStyle(stripe, alpha).fillRect(x + 1, y + 10, boss.width - 2, 3);
+    const front = boss.dir > 0 ? x + boss.width - 9 : x + 3;
+    const closed = boss.mode === 'defeated' || boss.mode === 'hurt';
+    g.fillStyle(BOSS_ART.eye, alpha).fillRect(front, y + 4, 6, closed ? 1 : 3);
+    // Parte submersa mais escura.
+    const below = y + boss.height - surface;
+    if (below > 0) {
+      g.fillStyle(BOSS_ART.shadow, BOSS_ART.shadowAlpha).fillRect(x, surface, boss.width, below);
+    }
   }
 
   /** Chave: cabeça quadrada com furo e a haste com um dente. */

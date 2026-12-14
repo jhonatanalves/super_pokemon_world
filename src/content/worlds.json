@@ -1,7 +1,8 @@
 {
   "worlds": {
     "1": "Floresta Viridiana",
-    "2": "Costa Celeste"
+    "2": "Costa Celeste",
+    "3": "Caverna de Pedra"
   },
   "start": "w1-start",
   "nodes": {
@@ -106,7 +107,16 @@
       "level": "level-2-5",
       "exits": { "normal": ["2-5>castle"] }
     },
-    "w2-castle": { "world": 2, "kind": "soon", "name": "Castelo", "x": 24, "y": 11 }
+    "w2-castle": {
+      "world": 2,
+      "kind": "castle",
+      "name": "Castelo",
+      "x": 24,
+      "y": 11,
+      "level": "level-castle-2",
+      "exits": { "normal": ["castle2>w3"] }
+    },
+    "w3-start": { "world": 3, "kind": "soon", "name": "Mundo 3", "x": 33, "y": 12 }
   },
   "paths": {
     "start>1-1": { "from": "w1-start", "to": "1-1", "open": true },
@@ -130,6 +140,7 @@
       ]
     },
     "2-4>2-5": { "from": "2-4", "to": "2-5" },
-    "2-5>castle": { "from": "2-5", "to": "w2-castle" }
+    "2-5>castle": { "from": "2-5", "to": "w2-castle" },
+    "castle2>w3": { "from": "w2-castle", "to": "w3-start", "points": [{ "x": 24, "y": 12 }] }
   }
 }
