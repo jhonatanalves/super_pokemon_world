@@ -25,7 +25,10 @@
       "PowerShell(git checkout -- src/entities/enemies/Enemy.ts src/entities/EntityFactory.ts src/logic/creatures.ts src/content/creatures.json)",
       "PowerShell(npx prettier --check src tests 2>&1)",
       "PowerShell(node \"C:\\\\Users\\\\jhonatan.alves\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\569793593107\\\\scratchpad\\\\paint.mjs\" public/assets/tiles/test-tiles.png)",
-      "PowerShell(node scripts/gen-world2.mjs)"
+      "PowerShell(node scripts/gen-world2.mjs)",
+      "PowerShell(node -e \"const m=require\\('./public/assets/levels/test-f4.json'\\);for\\(const o of m.layers[2].objects\\) if\\(/lapras|rapidash|shellder/.test\\(o.type\\)\\) console.log\\(o.type,o.x/16,o.y/16,o.width/16,o.height/16\\)\")",
+      "PowerShell(npx vitest run tests/debug-tmp.test.ts --reporter=verbose 2>&1)",
+      "PowerShell(Remove-Item tests/debug-tmp.test.ts -Confirm:$false)"
     ]
   }
 }

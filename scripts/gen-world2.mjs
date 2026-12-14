@@ -1,5 +1,5 @@
-// Gera as fases do Mundo 2 (Costa Celeste). Na F6a: a fase de teste da água,
-// public/assets/levels/test-f6a.json (2 telas de altura, correnteza e Magikarps).
+// Gera as fases do Mundo 2 (Costa Celeste): public/assets/levels/2-1.json a 2-5.json (F6b)
+// e a fase de teste da água, test-f6a.json (F6a: 2 telas de altura, correnteza e Magikarps).
 // Uso, na raiz do projeto: node scripts/gen-world2.mjs
 // Atenção: regrava os arquivos gerados. Mudanças feitas no Tiled nessas fases se perdem.
 import fs from 'node:fs';
@@ -63,6 +63,15 @@ function level(W, H) {
     },
     oneWay(x0, x1, y) {
       fill(x0, x1, y, y, ONEWAY);
+      return L;
+    },
+    /**
+     * Piscina de x0 a x1: água das linhas `top` a `bottom` e chão do fundo até a base da fase.
+     * Com a terra em volta com o topo em `top`, a superfície fica no nível da terra.
+     */
+    pool(x0, x1, top, bottom, current) {
+      L.water(x0, x1, top, bottom, current);
+      fill(x0, x1, bottom + 1, H - 1, SOLID);
       return L;
     },
     /** Água parada (ou com correnteza: 'right' / 'left') de x0 a x1, das linhas y0 a y1. */
@@ -175,6 +184,212 @@ levels['test-f6a'] = level(96, 28)
   .enemies('magikarp', 17, 76)
   .ground(82, 95, 15)
   .goal(90, 15);
+
+// ---- Mundo 2 (F6b) ----------------------------------------------------------------------
+// Fases de 1 tela de altura: a terra tem o topo na linha 9 (LAND) e as piscinas vão da
+// linha 9 à 12, com o fundo na 13. Assim a superfície fica no nível da terra e o herói sai
+// da água com um pulo. Ilhas têm o topo na linha 8.
+const LAND = 9;
+const SEA = [LAND, 12];
+
+// 2-1 · Praia (200 tiles = 12,5 telas). Ensina a nadar: a primeira piscina é rasa e sem
+// inimigos; depois vem o Lapras e os primeiros Magikarps.
+levels['2-1'] = level(200, 14)
+  .ground(0, 19, LAND)
+  .spawn(3, LAND)
+  .bushes(LAND - 1, 2, 12)
+  .q(8, 5, 'oran-berry')
+  .enemies('rattata', LAND, 15)
+  // Piscina rasa (2 tiles), segura.
+  .pool(20, 27, LAND, 10)
+  .coins(21, 26, 7)
+  .ground(28, 39, LAND)
+  // Piscina funda com o Lapras.
+  .pool(40, 59, ...SEA)
+  .obj('lapras', 41, LAND - 1)
+  .pokeball(50, 12)
+  .coins(44, 56, 11)
+  .ground(60, 79, LAND)
+  .enemies('shellder', LAND, 66)
+  .enemies('rattata', LAND, 74)
+  .oneWay(68, 72, 6)
+  .pokeball(70, 4)
+  .pool(80, 95, ...SEA)
+  .enemies('magikarp', 12, 88)
+  .ground(96, 119, LAND)
+  .checkpoint(100, LAND)
+  .enemies('rattata', LAND, 110)
+  // Buraco de 2 tiles.
+  .ground(122, 139, LAND)
+  .enemies('rattata', LAND, 128, 134)
+  .pokeball(136, 6)
+  .pool(140, 163, ...SEA)
+  .enemies('magikarp', 12, 146, 156)
+  .pokeball(152, 12)
+  .ground(164, 199, LAND)
+  .enemies('rattata', LAND, 172)
+  .oneWay(176, 180, 7)
+  .pokeball(178, 5)
+  .goal(192, LAND);
+
+// 2-2 · Mar aberto (208 tiles = 13 telas). Magikarps saltando, ilhas e a Pedra d'Água.
+levels['2-2'] = level(208, 14)
+  .ground(0, 15, LAND)
+  .spawn(3, LAND)
+  .q(9, 5, 'water-stone')
+  .pool(16, 59, ...SEA)
+  .ground(30, 33, 8)
+  .ground(46, 48, 8)
+  .enemies('magikarp', 12, 22, 40, 53)
+  .pokeball(26, 5)
+  .pokeball(44, 12)
+  .ground(60, 75, LAND)
+  .q(64, 5, 'oran-berry')
+  .enemies('rattata', LAND, 66)
+  .enemies('shellder', LAND, 72)
+  .pool(76, 91, ...SEA)
+  .enemies('magikarp', 12, 80, 88)
+  .ground(92, 111, LAND)
+  .checkpoint(100, LAND)
+  .oneWay(104, 108, 7)
+  .pokeball(106, 5)
+  .pool(112, 159, ...SEA)
+  .ground(124, 126, 8)
+  .ground(140, 142, 8)
+  .enemies('magikarp', 12, 118, 132, 148, 154)
+  .pokeball(133, 12)
+  .coins(115, 121, 6)
+  .ground(160, 207, LAND)
+  .enemies('shellder', LAND, 170)
+  .enemies('rattata', LAND, 180, 186)
+  .oneWay(174, 178, 6)
+  .pokeball(176, 4)
+  .goal(200, LAND);
+
+// 2-3 · Recife (208 x 28 tiles = 13 telas de largura e 2 de altura). Fase subaquática: a
+// superfície fica na linha 9 e o fundo na 26. Rochas no teto e no fundo, correntezas e a
+// saída secreta: a chave fica no fundo, na correnteza para a esquerda, e a fechadura fica na
+// praia do fim, antes da fita.
+const REEF_TOP = 9;
+levels['2-3'] = level(208, 28)
+  .ground(0, 7, REEF_TOP)
+  .spawn(3, REEF_TOP)
+  .q(5, 5, 'oran-berry')
+  .pool(8, 195, REEF_TOP, 25)
+  // Correntezas antes das rochas, para não apagá-las.
+  .water(36, 66, REEF_TOP, 15, 'right')
+  .water(100, 140, 16, 25, 'left')
+  .water(156, 190, REEF_TOP, 15, 'right')
+  .wall(30, 32, REEF_TOP, 13)
+  .wall(46, 48, 18, 25)
+  .wall(70, 72, REEF_TOP, 12)
+  .wall(90, 92, 16, 25)
+  .wall(130, 133, REEF_TOP, 14)
+  .wall(150, 152, 17, 25)
+  .wall(172, 174, REEF_TOP, 12)
+  .enemies('magikarp', 12, 24, 82, 164)
+  .enemies('magikarp', 21, 58, 118, 184)
+  .enemies('shellder', 26, 60, 110, 160)
+  .coins(12, 20, 12)
+  .coins(76, 84, 18)
+  .pokeball(40, 20)
+  .pokeball(75, 24)
+  .pokeball(112, 24)
+  .pokeball(145, 12)
+  .pokeball(180, 23)
+  .checkpoint(100, 26)
+  .obj('key', 124, 25)
+  .ground(196, 207, REEF_TOP)
+  .obj('keyhole', 199, REEF_TOP - 2, 1, 2)
+  .goal(203, REEF_TOP);
+
+// 2-4 · Píer (216 tiles = 13,5 telas). O Rapidash no começo, píeres de mão única sobre a água
+// com Shellders, Magikarps por baixo e um buraco de 3 tiles.
+levels['2-4'] = level(216, 14)
+  .ground(0, 15, LAND)
+  .spawn(3, LAND)
+  .q(7, 5, 'oran-berry')
+  .obj('rapidash', 10, LAND - 1)
+  .pool(16, 55, ...SEA)
+  .oneWay(20, 27, 7)
+  .oneWay(32, 39, 7)
+  .oneWay(44, 51, 7)
+  .enemies('shellder', 7, 24, 36)
+  .enemies('magikarp', 12, 30, 42)
+  .pokeball(48, 5)
+  .ground(56, 71, LAND)
+  .enemies('rattata', LAND, 62, 68)
+  .oneWay(64, 68, 7)
+  .pokeball(66, 5)
+  .pool(72, 103, ...SEA)
+  .oneWay(76, 83, 7)
+  .oneWay(90, 97, 7)
+  .enemies('shellder', 7, 80, 94)
+  .enemies('magikarp', 12, 87, 100)
+  .pokeball(88, 12)
+  .ground(104, 127, LAND)
+  .checkpoint(108, LAND)
+  .enemies('rattata', LAND, 116)
+  .enemies('shellder', LAND, 122)
+  // Buraco de 3 tiles.
+  .ground(131, 147, LAND)
+  .enemies('rattata', LAND, 138)
+  .oneWay(138, 142, 6)
+  .pokeball(140, 4)
+  .pool(148, 187, ...SEA)
+  .oneWay(152, 159, 7)
+  .oneWay(168, 175, 7)
+  .enemies('shellder', 7, 156, 172)
+  .enemies('magikarp', 12, 162, 180)
+  .pokeball(164, 12)
+  .ground(188, 215, LAND)
+  .enemies('rattata', LAND, 196)
+  .goal(208, LAND);
+
+// 2-5 · Tudo junto (240 tiles = 15 telas). Correntezas nas piscinas, píeres, ilhas, buracos
+// de 3 tiles, as duas montarias e um Doce Raro.
+levels['2-5'] = level(240, 14)
+  .ground(0, 15, LAND)
+  .spawn(3, LAND)
+  .q(8, 5, 'oran-berry')
+  .pool(16, 47, ...SEA, 'right')
+  .obj('lapras', 18, LAND - 1)
+  .enemies('magikarp', 12, 24, 38)
+  .pokeball(32, 12)
+  .ground(48, 63, LAND)
+  .enemies('shellder', LAND, 54)
+  .enemies('rattata', LAND, 60)
+  .q(56, 5, 'rare-candy')
+  // Buraco de 3 tiles.
+  .ground(67, 79, LAND)
+  .oneWay(70, 74, 6)
+  .pokeball(72, 4)
+  // Calma em cima, correnteza para a esquerda embaixo.
+  .pool(80, 119, LAND, 10)
+  .pool(80, 119, 11, 12, 'left')
+  .oneWay(86, 93, 7)
+  .oneWay(104, 111, 7)
+  .enemies('shellder', 7, 90, 108)
+  .enemies('magikarp', 12, 98, 116)
+  .pokeball(100, 12)
+  .ground(120, 139, LAND)
+  .checkpoint(124, LAND)
+  .obj('rapidash', 130, LAND - 1)
+  .enemies('rattata', LAND, 136)
+  // Buraco de 3 tiles.
+  .ground(143, 159, LAND)
+  .enemies('rattata', LAND, 150)
+  .enemies('shellder', LAND, 156)
+  .oneWay(150, 154, 6)
+  .pokeball(152, 4)
+  .pool(160, 207, ...SEA, 'right')
+  .ground(176, 178, 8)
+  .ground(192, 194, 8)
+  .enemies('magikarp', 12, 168, 184, 200)
+  .pokeball(186, 12)
+  .ground(208, 239, LAND)
+  .enemies('rattata', LAND, 216, 224)
+  .goal(232, LAND);
 
 for (const [name, L] of Object.entries(levels)) {
   const file = path.join(root, 'public/assets/levels', `${name}.json`);

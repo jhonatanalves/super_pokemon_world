@@ -10,6 +10,7 @@ import { newGame, returnFromLevel, type GameState, type LevelOutcome } from '../
 import {
   cellCenter,
   choosePath,
+  mapScreenX,
   pathDots,
   pathPixels,
   revealedDots,
@@ -43,6 +44,11 @@ export interface MapData {
   readonly game?: GameState;
   readonly outcome?: LevelOutcome;
   readonly opened?: readonly string[];
+  /**
+   * Jogo de teste aberto pelo título (provisório, "TESTE F6B"): o mapa e as fases funcionam
+   * normalmente, mas não há "Salvar", para não gravar por cima do jogo salvo.
+   */
+  readonly sandbox?: boolean;
 }
 
 type MapOption = 'continue' | 'save';
@@ -76,6 +82,7 @@ export class WorldMapScene extends Phaser.Scene {
   private menu!: MenuView<MapOption>;
   private saves!: SaveSystem;
   private pending = 0;
+  private sandbox = false;
   /** Abriu a sala da roleta direto do create: o mapa não chega a ser montado. */
   private leaving = false;
 
@@ -87,6 +94,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.worlds = loadWorlds();
     this.saves = new SaveSystem(this.worlds);
     this.forms = parseContent(creaturesJson).forms;
+    this.sandbox = data.sandbox ?? false;
     let state = data.game ?? newGame(this.worlds);
     let opened: readonly string[] = data.opened ?? [];
     if (data.game && data.outcome) {
@@ -95,7 +103,12 @@ export class WorldMapScene extends Phaser.Scene {
       opened = [...opened, ...back.opened];
       if (back.bonus) {
         // 100 estrelas: a sala da roleta antes do mapa; os caminhos novos aparecem depois.
-        const bonus: LevelData = { game: state, level: ASSETS.bonusLevel, opened };
+        const bonus: LevelData = {
+          game: state,
+          level: ASSETS.bonusLevel,
+          opened,
+          sandbox: this.sandbox,
+        };
         this.leaving = true;
         this.scene.start('LevelScene', bonus);
         return;
@@ -151,7 +164,7 @@ export class WorldMapScene extends Phaser.Scene {
 
     const idle = !this.reveal && !this.walker.walk;
     if (idle && openMenu) {
-      this.menu.open(['continue', 'save'], 'MENU');
+      this.menu.open(this.sandbox ? ['continue'] : ['continue', 'save'], 'MENU');
     } else if (idle && pressed.length > 0) {
       const open = openPaths(this.worlds, this.state.cleared);
       const walk = choosePath(this.worlds, open, this.walker.node, pressed[0]);
@@ -159,7 +172,7 @@ export class WorldMapScene extends Phaser.Scene {
     } else if (idle && enter) {
       const node = this.currentNode();
       if (node.level !== null) {
-        const level: LevelData = { game: this.state, level: node.level };
+        const level: LevelData = { game: this.state, level: node.level, sandbox: this.sandbox };
         this.scene.start('LevelScene', level);
         return;
       }
@@ -191,8 +204,11 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private draw(): void {
-    const g = this.g.clear();
-    g.fillStyle(MAP_ART.background).fillRect(0, 0, GAME_CONFIG.width, GAME_CONFIG.height);
+    // Tela do mundo em que o herói está (F6b): o desenho anda; os textos ficam no lugar.
+    const at: Point = walkerPosition(this.walker, this.worlds);
+    const screenX = mapScreenX(at, GAME_CONFIG.width);
+    const g = this.g.clear().setPosition(-screenX, 0);
+    g.fillStyle(MAP_ART.background).fillRect(screenX, 0, GAME_CONFIG.width, GAME_CONFIG.height);
 
     // Caminhos abertos; os que ainda vão aparecer ficam escondidos.
     const waiting = new Set(this.reveal ? this.reveal.paths : []);
@@ -223,7 +239,6 @@ export class WorldMapScene extends Phaser.Scene {
     }
 
     // Herói na cor da forma.
-    const at: Point = walkerPosition(this.walker, this.worlds);
     const { width, height } = MAP_ART.hero;
     const x = Math.round(at.x - width / 2);
     const y = Math.round(at.y - height + 2);

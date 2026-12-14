@@ -144,7 +144,8 @@ describe('Mundo 1 no worlds.json (F5-A7)', () => {
     const reached = [...WORLDS.paths.values()].filter((p) => open.has(p.id)).map((p) => p.to);
     expect(reached).toEqual(expect.arrayContaining(['1-2', '1-3', '1-4', '1-5', 'w1-castle']));
     expect(reached).toContain('w2-start');
-    expect(WORLDS.nodes.get('w2-start')?.kind).toBe('soon');
+    // Desde a F6b, o Mundo 2 existe: o nó é o início dele.
+    expect(WORLDS.nodes.get('w2-start')?.kind).toBe('start');
   });
 
   it('só a 1-3 tem saída secreta, e ela abre o atalho para o castelo', () => {
@@ -160,7 +161,9 @@ const clear = (exit: 'normal' | 'secret') =>
 
 describe('desbloqueio (F5-A2)', () => {
   it('no começo, só o caminho do início até a 1-1 está aberto', () => {
-    expect([...openPaths(WORLDS, [])]).toEqual(['start>1-1']);
+    // Cada mundo começa com o caminho do seu início até a 1ª fase aberto (o do Mundo 2 só se
+    // alcança depois do castelo 1, F6b).
+    expect([...openPaths(WORLDS, [])]).toEqual(['start>1-1', 'w2>2-1']);
   });
 
   it('vencer a 1-1 abre o caminho para a 1-2 e não abre a 1-3', () => {

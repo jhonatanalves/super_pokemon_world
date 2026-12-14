@@ -22,6 +22,20 @@ export function newGame(data: WorldsData): GameState {
   return { session: newSession(), cleared: [], node: data.start, checkpointNode: null };
 }
 
+/**
+ * Jogo de teste (provisório, opção "TESTE F6B" do título): os mundos antes de `world` com
+ * todas as saídas vencidas e o herói no nó `node`.
+ */
+export function testGameAt(data: WorldsData, world: number, node: string): GameState {
+  const cleared: string[] = [];
+  for (const n of data.nodes.values()) {
+    if (n.world >= world) continue;
+    if (n.exits.normal.length > 0) cleared.push(exitKey(n.id, 'normal'));
+    if (n.exits.secret.length > 0) cleared.push(exitKey(n.id, 'secret'));
+  }
+  return { ...newGame(data), cleared, node };
+}
+
 /** Sessão com que a fase do nó começa: o checkpoint só vale se foi tocado nesta mesma fase. */
 export function enterLevel(state: GameState, nodeId: string): Session {
   const checkpoint = state.session.checkpoint && state.checkpointNode === nodeId;

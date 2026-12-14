@@ -42,6 +42,8 @@ export interface LevelData {
    * salvar por cima do jogo salvo. Morrendo, recomeça; vencendo ou sem vidas, volta ao título.
    */
   readonly test?: boolean;
+  /** Jogo de teste do título ("TESTE F6B", provisório): tudo normal, mas sem "Salvar". */
+  readonly sandbox?: boolean;
 }
 
 /**
@@ -56,6 +58,7 @@ export class LevelScene extends Phaser.Scene {
   private levelKey = '';
   private opened: readonly string[] = [];
   private test = false;
+  private sandbox = false;
   /** A pausa pediu para sair da fase. */
   private exitRequested = false;
   private content!: GameContent;
@@ -80,6 +83,7 @@ export class LevelScene extends Phaser.Scene {
     this.levelKey = data.level;
     this.opened = data.opened ?? [];
     this.test = data.test ?? false;
+    this.sandbox = data.sandbox ?? false;
     this.exitRequested = false;
     const cached = this.cache.tilemap.get(this.levelKey) as { data?: unknown } | undefined;
     const level = parseLevel(cached?.data, GAME_CONFIG.tileSize);
@@ -129,7 +133,11 @@ export class LevelScene extends Phaser.Scene {
     // Pausa: a fase para até a PauseScene a retomar. No fim da fase e na morte, não pausa.
     const playing = !this.world.clear && this.world.hero.motion.state !== 'dead';
     if (playing && !this.exitRequested && this.controls.justPressed('pause')) {
-      const pause: PauseData = { game: this.gameState, test: this.test };
+      const pause: PauseData = {
+        game: this.gameState,
+        test: this.test,
+        noSave: this.sandbox,
+      };
       this.scene.launch('PauseScene', pause);
       this.scene.pause();
       return;
@@ -163,7 +171,12 @@ export class LevelScene extends Phaser.Scene {
       outcome = { kind: 'back', session: { ...session, form: this.world.power.form } };
     }
     if (outcome) {
-      const back: MapData = { game: this.gameState, outcome, opened: this.opened };
+      const back: MapData = {
+        game: this.gameState,
+        outcome,
+        opened: this.opened,
+        sandbox: this.sandbox,
+      };
       this.scene.stop('HudScene');
       const gameOver = outcome.kind === 'death' && isGameOver(session);
       if (this.test) {

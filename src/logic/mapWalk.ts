@@ -28,6 +28,14 @@ export interface Walker {
 }
 
 /** Centro de uma célula da grade, em px. */
+/**
+ * Telas do mapa (F6b): cada mundo ocupa uma tela, lado a lado. O mapa mostra a tela em que o
+ * herói está; ela troca quando ele passa da borda. Devolve o x da borda esquerda da tela, em px.
+ */
+export function mapScreenX(at: Point, screenWidth: number): number {
+  return Math.max(Math.floor(at.x / screenWidth), 0) * screenWidth;
+}
+
 export function cellCenter(p: Point, c: WorldMapConfig = WORLD_MAP): Point {
   return { x: (p.x + 0.5) * c.cell, y: (p.y + 0.5) * c.cell };
 }

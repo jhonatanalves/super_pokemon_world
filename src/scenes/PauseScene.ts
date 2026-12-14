@@ -10,6 +10,8 @@ export interface PauseData {
   readonly game: GameState;
   /** Fase de teste do título (F6a): sem "Salvar", e "Sair da fase" volta ao título. */
   readonly test?: boolean;
+  /** Jogo de teste do título ("TESTE F6B"): sem "Salvar"; "Sair da fase" segue a regra normal. */
+  readonly noSave?: boolean;
 }
 
 /** Pedido da pausa para a fase, ao voltar a ela (evento `resume` do Phaser). */
@@ -40,7 +42,11 @@ export class PauseScene extends Phaser.Scene {
     this.gameState = data.game;
     this.saves = new SaveSystem(loadWorlds());
     this.menu = new MenuView(this, LABELS, new InputSystem(this));
-    const options: PauseOption[] = data.test ? ['continue', 'exit'] : ['continue', 'save'];
+    const options: PauseOption[] = data.test
+      ? ['continue', 'exit']
+      : data.noSave
+        ? ['continue']
+        : ['continue', 'save'];
     if (!data.test && canExitLevel(data.game)) options.push('exit');
     this.menu.open(options, 'PAUSA');
   }
