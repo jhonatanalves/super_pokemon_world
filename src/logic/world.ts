@@ -229,7 +229,7 @@ export function stepWorld(
       level = withArenaWall(level, world.arena);
       collision = withArenaWall(collision, world.arena);
     }
-    const stepped = stepBoss(boss, collision, heroX, dt);
+    const stepped = stepBoss(boss, collision, heroBox(hero), dt);
     boss = stepped.boss;
     waves = [...stepWaves(waves, collision, world.arena, dt), ...stepped.waves];
     sparks = blockedByBoss(boss, sparks);

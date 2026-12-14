@@ -18,6 +18,7 @@ type TitleOption =
   | 'testBoss2'
   | 'testCave'
   | 'testWorld3'
+  | 'testBoss3'
   | 'back'
   | 'no'
   | 'yes';
@@ -31,6 +32,7 @@ const LABELS = {
   testBoss2: 'CHEFE DO MUNDO 2 (F6C)',
   testCave: 'CAVERNA (F6D)',
   testWorld3: 'MUNDO 3 NO MAPA (F6E)',
+  testBoss3: 'CHEFE DO MUNDO 3 (F6F)',
   back: 'VOLTAR',
   no: 'NÃO',
   yes: 'SIM, APAGAR',
@@ -43,6 +45,7 @@ const TEST_OPTIONS: readonly TitleOption[] = [
   'testBoss2',
   'testCave',
   'testWorld3',
+  'testBoss3',
   'back',
 ];
 
@@ -110,12 +113,14 @@ export class TitleScene extends Phaser.Scene {
         // F6e: o mapa no início do Mundo 3, com os Mundos 1 e 2 vencidos, sem "Salvar".
         this.startMap({ game: testGameAt(loadWorlds(), 3, 'w3-start'), sandbox: true });
         break;
-      case 'testBoss2': {
-        // F6c: o castelo 2 a partir do checkpoint, logo antes da arena. Como a
+      case 'testBoss2':
+      case 'testBoss3': {
+        // F6c e F6f: o castelo a partir do checkpoint, logo antes da arena. Como a
         // fase de teste da F6a: sem mapa e sem "Salvar"; vencer ou sair volta ao título.
+        const two = choice === 'testBoss2';
         const level: LevelData = {
-          game: testGameAtCheckpoint(loadWorlds(), 2, 'w2-castle'),
-          level: 'level-castle-2',
+          game: testGameAtCheckpoint(loadWorlds(), two ? 2 : 3, two ? 'w2-castle' : 'w3-castle'),
+          level: two ? 'level-castle-2' : 'level-castle-3',
           test: true,
         };
         this.scene.start('LevelScene', level);

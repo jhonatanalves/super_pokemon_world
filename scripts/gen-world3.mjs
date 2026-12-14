@@ -1,5 +1,6 @@
 // Gera as fases do Mundo 3 (Caverna de Pedra): a fase de teste da caverna, test-f6d.json
-// (F6d: trecho claro e trecho escuro, Geodudes e lâmpadas), e as fases 3-1 a 3-5 (F6e).
+// (F6d: trecho claro e trecho escuro, Geodudes e lâmpadas), as fases 3-1 a 3-5 (F6e) e o
+// castelo com o chefe, castle-3.json (F6f).
 // Uso, na raiz do projeto: node scripts/gen-world3.mjs
 // Atenção: regrava os arquivos gerados. Mudanças feitas no Tiled nessas fases se perdem.
 import { level, writeLevels } from './levelBuilder.mjs';
@@ -255,5 +256,30 @@ levels['3-5'] = level(240, 14, SCRIPT)
   .enemies('rattata', LAND, 214)
   .obj('lamp', 229, 4)
   .goal(232, LAND);
+
+// Castelo do Mundo 3 (F6f · 80 tiles = 5 telas): corredor escuro de 4 telas com Geodudes,
+// lâmpadas, 2 blocos ? com Fruta Oran e o checkpoint antes da arena. A arena (colunas 64 a 79)
+// é clara: o retângulo do chefe é a área dele, da linha 2 (teto, de onde caem as pedras) até o
+// chão. Sem fita e sem Moedas Pokébola: a fase acaba ao vencer o chefe.
+levels['castle-3'] = level(80, 14, SCRIPT)
+  .wall(0, 79, 0, 1)
+  .ground(0, 79, FLOOR)
+  .spawn(3, FLOOR)
+  .q(8, 8, 'oran-berry')
+  .obj('darkness', 12, 0, 50, 14)
+  .obj('lamp', 13, 7)
+  .enemies('geodude', HANG + 1, 18, 26)
+  .enemies('rattata', FLOOR, 22)
+  .wall(30, 31, FLOOR - 2, FLOOR - 1)
+  .obj('lamp', 36, 6)
+  .enemies('geodude', HANG + 1, 40, 44, 48)
+  .q(52, 8, 'oran-berry')
+  .enemies('zubat', 7, 55)
+  .obj('lamp', 60, 6)
+  .checkpoint(60, FLOOR)
+  // Arena.
+  .wall(79, 79, 2, FLOOR - 1)
+  .obj('boss-arena', 64, 0, 16, 14)
+  .obj('onix', 65, 2, 14, FLOOR - 2);
 
 writeLevels(levels);

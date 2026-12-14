@@ -25,6 +25,7 @@ export const ASSETS = {
     'level-3-3': 'assets/levels/3-3.json',
     'level-3-4': 'assets/levels/3-4.json',
     'level-3-5': 'assets/levels/3-5.json',
+    'level-castle-3': 'assets/levels/castle-3.json',
     'level-bonus': 'assets/levels/bonus.json',
     /** Fase de teste da água (F6a), aberta pelo título até as fases do Mundo 2 (F6b). */
     'level-test-f6a': 'assets/levels/test-f6a.json',

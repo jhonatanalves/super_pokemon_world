@@ -56,6 +56,45 @@ export const BOSSES = {
     /** Distância das bordas da piscina em que ele sobe. */
     edgeGap: 2,
   },
+  /**
+   * Chefe que cava (F6f). O retângulo do objeto no Tiled é a área dele: o chão é a base, o teto
+   * é o topo (de onde caem as pedras). Só o pisão nas costas, parado, conta.
+   */
+  burrower: {
+    /** Corpo comprido e baixo (os segmentos são só desenho). */
+    width: 48,
+    height: 16,
+    /** Fase 1 · passeio: anda `walkTime` e para com a cabeça baixa por `restTime`. */
+    walkSpeed: 40,
+    walkTime: 3,
+    restTime: 1.5,
+    /** Fase 2 · mergulho: anda `walkTimeDig`, afunda e irrompe onde o herói estava. */
+    walkTimeDig: 2,
+    digSpeed: 96,
+    /** Debaixo da terra antes do aviso. */
+    underTime: 0.5,
+    /** Poeira tremendo no ponto em que vai sair; aqui ele não muda mais de lugar. */
+    warnTime: 0.6,
+    eruptSpeed: 240,
+    /** Fase 3 · investida: de parede a parede; ao bater, pedras do teto e fica tonto. */
+    chargeSpeed: 150,
+    dizzyTime: 1.5,
+    /** Vencido: afunda devagar. */
+    sinkSpeed: 16,
+  },
+  /** Pedras do chefe que cava: em arco ao irromper e do teto na investida. */
+  rock: {
+    size: 8,
+    gravity: 900,
+    /** Ao irromper: uma pedra para cada lado. */
+    arcSpeedX: 60,
+    arcSpeedY: 260,
+    /** Do teto: quantas, e o aviso (sombra) antes de cair. */
+    ceilingCount: 3,
+    ceilingWarn: 0.6,
+    /** Espaço entre as pedras do teto, centrado no herói. */
+    ceilingGap: 40,
+  },
   /** Onda de choque que corre pelo chão quando o chefe cai de um pulo. */
   wave: { width: 8, height: 8, speed: 90 },
 } as const;

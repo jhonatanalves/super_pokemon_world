@@ -2,6 +2,7 @@ import { BOSSES, type BossesConfig } from '../config/bosses';
 import {
   bossBody,
   bossCanBeStomped,
+  bossHazards,
   bossTouchHurts,
   hitAnyBoss,
   type Boss,
@@ -86,7 +87,7 @@ export function bossContacts(
   star: boolean,
 ): { boss: Boss; stomped: boolean; hurt: boolean } {
   if (star) return { boss, stomped: false, hurt: false };
-  const touchingWave = waves.some((w) => overlaps(hero, w));
+  const touchingWave = [...waves, ...bossHazards(boss)].some((w) => overlaps(hero, w));
   if (!boss.active || !overlaps(hero, boss)) {
     return { boss, stomped: false, hurt: touchingWave };
   }

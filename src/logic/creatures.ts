@@ -52,9 +52,10 @@ export type MountCatalog = ReadonlyMap<string, MountInfo>;
 
 /**
  * Comportamento de chefe: heavy (F5e) passeia, rola e dá pulos grandes; serpent (F6c) sobe
- * de uma piscina, cospe jatos e salta de uma borda à outra.
+ * de uma piscina, cospe jatos e salta de uma borda à outra; burrower (F6f) anda, cava,
+ * irrompe embaixo do herói e faz investidas.
  */
-export const BOSS_BEHAVIORS = ['heavy', 'serpent'] as const;
+export const BOSS_BEHAVIORS = ['heavy', 'serpent', 'burrower'] as const;
 export type BossBehavior = (typeof BOSS_BEHAVIORS)[number];
 
 export interface BossInfo {

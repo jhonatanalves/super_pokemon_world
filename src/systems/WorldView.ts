@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { ROULETTE } from '../config/goal';
 import { phaseOf } from '../entities/bosses/Boss';
+import type { BurrowerBoss } from '../entities/bosses/BurrowerBoss';
 import type { SerpentBoss } from '../entities/bosses/SerpentBoss';
 import { arenaWallCol } from '../logic/bossFight';
 import {
@@ -208,6 +209,10 @@ export class WorldView {
       this.drawSerpent(boss, info.color);
       return;
     }
+    if (boss.behavior === 'burrower') {
+      this.drawBurrower(boss, info.color);
+      return;
+    }
     let box: Box = boss;
     if (boss.mode === 'roll') box = bottomPart(box, BOSS_ART.rollHeight);
     const x = Math.round(box.x);
@@ -261,6 +266,67 @@ export class WorldView {
     if (below > 0) {
       g.fillStyle(BOSS_ART.shadow, BOSS_ART.shadowAlpha).fillRect(x, surface, boss.width, below);
     }
+  }
+
+  /**
+   * Chefe que cava (F6f), provisório: corpo em segmentos na cor do chefe, a faixa da fase de
+   * ataque e os olhos na cabeça (fechados quando parado, tonto ou vencido). O que está abaixo
+   * do chão não aparece; no aviso, poeira tremendo no ponto de saída. As pedras do teto
+   * mostram uma sombra no chão antes de cair.
+   */
+  private drawBurrower(boss: BurrowerBoss, color: number): void {
+    const g = this.g;
+    const floor = boss.area.floor;
+    for (const r of boss.rocks) {
+      if (r.wait > 0) {
+        g.fillStyle(BOSS_ART.shadow, BOSS_ART.shadowAlpha).fillRect(
+          Math.round(r.x),
+          floor - 2,
+          r.width,
+          2,
+        );
+        continue;
+      }
+      g.fillStyle(OBJECT_COLORS.enemyOutline).fillRect(
+        Math.round(r.x),
+        Math.round(r.y),
+        r.width,
+        r.height,
+      );
+      g.fillStyle(BOSS_ART.rock).fillRect(
+        Math.round(r.x) + 1,
+        Math.round(r.y) + 1,
+        r.width - 2,
+        r.height - 2,
+      );
+    }
+    const x = Math.round(boss.x);
+    if (boss.mode === 'warn') {
+      const shake = Math.floor(boss.modeSteps / BOSS_ART.dustShakeSteps) % 2;
+      g.fillStyle(BOSS_ART.dust).fillRect(x + shake, floor - 4, boss.width, 4);
+      return;
+    }
+    const y = Math.round(boss.y);
+    const visible = Math.min(boss.height, floor - y);
+    if (visible <= 0) return;
+    const alpha = boss.mode === 'defeated' ? EFFECTS.defeatedAlpha : 1;
+    const n = BOSS_ART.segments;
+    const seg = boss.width / n;
+    for (let i = 0; i < n; i++) {
+      const sx = Math.round(boss.x + i * seg);
+      g.fillStyle(OBJECT_COLORS.enemyOutline, alpha).fillRect(sx, y, Math.ceil(seg), visible);
+      g.fillStyle(color, alpha).fillRect(sx + 1, y + 1, Math.ceil(seg) - 2, visible - 2);
+    }
+    const stripe = BOSS_ART.phaseColors[phaseOf(boss) - 1];
+    g.fillStyle(stripe, alpha).fillRect(
+      x + 1,
+      y + visible - 4,
+      boss.width - 2,
+      Math.min(3, visible),
+    );
+    const closed = ['rest', 'dizzy', 'defeated', 'hurt'].includes(boss.mode);
+    const front = boss.dir > 0 ? x + boss.width - 9 : x + 3;
+    g.fillStyle(BOSS_ART.eye, alpha).fillRect(front, y + 4, 6, closed ? 1 : 3);
   }
 
   /** Chave: cabeça quadrada com furo e a haste com um dente. */

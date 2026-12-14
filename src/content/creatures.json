@@ -9,7 +9,8 @@
   },
   "bosses": {
     "snorlax": { "name": "Snorlax", "behavior": "heavy", "color": "#257179" },
-    "gyarados": { "name": "Gyarados", "behavior": "serpent", "color": "#3b5dc9" }
+    "gyarados": { "name": "Gyarados", "behavior": "serpent", "color": "#3b5dc9" },
+    "onix": { "name": "Onix", "behavior": "burrower", "color": "#94b0c2" }
   },
   "heroForms": {
     "small": { "name": "Pichu", "color": "#ffcd75" },

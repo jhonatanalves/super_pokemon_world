@@ -199,4 +199,10 @@ export const BOSS_ART = {
   /** Chefe serpente (F6c): sombra quando submerso e a parte abaixo da superfície. */
   shadow: 0x1a1c2c,
   shadowAlpha: 0.45,
+  /** Chefe que cava (F6f): segmentos do corpo, poeira do aviso e pedras. */
+  segments: 3,
+  dust: 0xb6a38b,
+  /** A poeira treme de lado a cada tantos passos. */
+  dustShakeSteps: 3,
+  rock: 0x566c86,
 } as const;
