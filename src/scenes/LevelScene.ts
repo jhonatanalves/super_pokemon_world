@@ -201,6 +201,13 @@ export class LevelScene extends Phaser.Scene {
     const riding = this.world.mounts.some((m) => m.state === 'ridden');
     this.player.render(this.world.hero, this.world.power, this.world.hurt, riding);
     this.player.renderSpin(this.world.spinSteps > 0 ? spinBox(heroBox(this.world.hero)) : null);
+    const { scrollX, scrollY } = this.camera.state;
+    this.view.renderDarkness(this.world, {
+      x: scrollX,
+      y: scrollY,
+      width: GAME_CONFIG.width,
+      height: GAME_CONFIG.height,
+    });
     this.parallax.update(this.camera.state.scrollX);
     this.debug.update(this.world, this.camera.state);
   }

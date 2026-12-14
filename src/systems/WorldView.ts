@@ -5,6 +5,7 @@ import type { SerpentBoss } from '../entities/bosses/SerpentBoss';
 import { arenaWallCol } from '../logic/bossFight';
 import {
   BOSS_ART,
+  DARK_ART,
   EFFECTS,
   GOAL_ART,
   MENU_STYLE,
@@ -24,6 +25,11 @@ import { tapeBox } from '../logic/goal';
 import { symbolAt } from '../logic/roulette';
 import type { Box } from '../logic/tileCollision';
 import type { Popup, World } from '../logic/world';
+import { darknessRects, dropperRevealed, lightsFor } from '../logic/darkness';
+import { heroBox } from '../logic/heroBody';
+
+/** Acima da fase e do herói, abaixo do painel de debug (1000) e dos menus. */
+const DARK_DEPTH = 500;
 
 /**
  * Desenha blocos, itens, checkpoint, inimigos, itens de power-up e faíscas como retângulos
@@ -31,14 +37,42 @@ import type { Popup, World } from '../logic/world';
  * guarda estado do jogo.
  */
 export class WorldView {
-  private readonly g: Phaser.GameObjects.Graphics;
+  private g: Phaser.GameObjects.Graphics;
+  private readonly world: Phaser.GameObjects.Graphics;
+  /** Máscara da escuridão (F6d), por cima da fase e do herói. */
+  private readonly dark: Phaser.GameObjects.Graphics;
+  /** O que aparece por cima da escuridão: o inimigo que cai do teto, perto da luz. */
+  private readonly over: Phaser.GameObjects.Graphics;
   private showHidden = false;
 
   constructor(
     scene: Phaser.Scene,
     private readonly content: GameContent,
   ) {
-    this.g = scene.add.graphics();
+    this.world = scene.add.graphics();
+    this.g = this.world;
+    this.dark = scene.add.graphics().setDepth(DARK_DEPTH);
+    this.over = scene.add.graphics().setDepth(DARK_DEPTH + 1);
+  }
+
+  /**
+   * Escuridão (F6d) da área `view` (a tela): preto fora da luz, com a borda em degradê. O
+   * inimigo que cai do teto, perto da luz, é desenhado de novo por cima, para a queda não pegar de surpresa.
+   */
+  renderDarkness(world: World, view: Box): void {
+    this.dark.clear();
+    this.over.clear();
+    const d = world.darkness;
+    if (d.regions.length === 0) return;
+    const lights = lightsFor(d, heroBox(world.hero), world.power.form, world.sparks);
+    for (const r of darknessRects(d, lights, view)) {
+      this.dark.fillStyle(DARK_ART.color, r.alpha).fillRect(r.x, r.y, r.width, r.height);
+    }
+    this.g = this.over;
+    for (const e of world.enemies) {
+      if (e.behavior === 'dropper' && dropperRevealed(d, lights, e)) this.drawEnemy(e);
+    }
+    this.g = this.world;
   }
 
   /** Mostra os blocos invisíveis (painel de debug). */
@@ -79,6 +113,10 @@ export class WorldView {
     }
 
     this.drawExits(world);
+    // Lâmpadas (F6d): um quadradinho aceso no centro do objeto.
+    for (const p of world.darkness.lamps) {
+      g.fillStyle(DARK_ART.lamp).fillRect(Math.round(p.x) - 2, Math.round(p.y) - 2, 4, 4);
+    }
     for (const pop of world.popups) this.drawPopup(pop, s);
 
     // Itens de power-up desenhados antes dos blocos ficam escondidos atrás deles ao sair.

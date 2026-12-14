@@ -116,7 +116,53 @@
       "level": "level-castle-2",
       "exits": { "normal": ["castle2>w3"] }
     },
-    "w3-start": { "world": 3, "kind": "soon", "name": "Mundo 3", "x": 33, "y": 12 }
+    "w3-start": { "world": 3, "kind": "start", "name": "Início", "x": 33, "y": 12 },
+    "3-1": {
+      "world": 3,
+      "kind": "level",
+      "name": "3-1",
+      "x": 36,
+      "y": 12,
+      "level": "level-3-1",
+      "exits": { "normal": ["3-1>3-2"] }
+    },
+    "3-2": {
+      "world": 3,
+      "kind": "level",
+      "name": "3-2",
+      "x": 40,
+      "y": 12,
+      "level": "level-3-2",
+      "exits": { "normal": ["3-2>3-3"] }
+    },
+    "3-3": {
+      "world": 3,
+      "kind": "level",
+      "name": "3-3",
+      "x": 44,
+      "y": 12,
+      "level": "level-3-3",
+      "exits": { "normal": ["3-3>3-4"], "secret": ["3-3>castle"] }
+    },
+    "3-4": {
+      "world": 3,
+      "kind": "level",
+      "name": "3-4",
+      "x": 44,
+      "y": 8,
+      "level": "level-3-4",
+      "exits": { "normal": ["3-4>3-5"] }
+    },
+    "3-5": {
+      "world": 3,
+      "kind": "level",
+      "name": "3-5",
+      "x": 40,
+      "y": 8,
+      "level": "level-3-5",
+      "exits": { "normal": ["3-5>castle"] }
+    },
+    "w3-castle": { "world": 3, "kind": "soon", "name": "Castelo", "x": 40, "y": 4 }
   },
   "paths": {
     "start>1-1": { "from": "w1-start", "to": "1-1", "open": true },
@@ -141,6 +187,20 @@
     },
     "2-4>2-5": { "from": "2-4", "to": "2-5" },
     "2-5>castle": { "from": "2-5", "to": "w2-castle" },
-    "castle2>w3": { "from": "w2-castle", "to": "w3-start", "points": [{ "x": 24, "y": 12 }] }
+    "castle2>w3": { "from": "w2-castle", "to": "w3-start", "points": [{ "x": 24, "y": 12 }] },
+    "w3>3-1": { "from": "w3-start", "to": "3-1", "open": true },
+    "3-1>3-2": { "from": "3-1", "to": "3-2" },
+    "3-2>3-3": { "from": "3-2", "to": "3-3" },
+    "3-3>3-4": { "from": "3-3", "to": "3-4" },
+    "3-3>castle": {
+      "from": "3-3",
+      "to": "w3-castle",
+      "points": [
+        { "x": 46, "y": 12 },
+        { "x": 46, "y": 4 }
+      ]
+    },
+    "3-4>3-5": { "from": "3-4", "to": "3-5" },
+    "3-5>castle": { "from": "3-5", "to": "w3-castle" }
   }
 }

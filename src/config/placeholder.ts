@@ -29,6 +29,12 @@ export const PARALLAX_ART = {
   near: { color: 0x257179, top: 136, height: 56, period: 96 },
 } as const;
 
+/** Escuridão do Mundo 3 (F6d): cor da máscara e da lâmpada. */
+export const DARK_ART = {
+  color: 0x000000,
+  lamp: 0xffcd75,
+} as const;
+
 /** Animações provisórias (F3). Tempos em segundos, alturas em px. Não mudam o jogo. */
 export const EFFECTS = {
   /** Bloco sobe e desce ao levar uma cabeçada. */

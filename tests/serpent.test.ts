@@ -202,7 +202,8 @@ describe('chefe serpente (F6c)', () => {
         session: game.session,
       });
       expect(back.opened).toEqual(['castle2>w3']);
-      expect(data.nodes.get('w3-start')?.kind).toBe('soon');
+      // Desde a F6e, o nó é o início do Mundo 3 (o id é o mesmo, por causa dos saves).
+      expect(data.nodes.get('w3-start')?.kind).toBe('start');
     });
 
     it('o herói atravessa o corredor e entra na arena, que fecha, e o chefe acorda', () => {

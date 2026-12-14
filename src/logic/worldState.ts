@@ -12,6 +12,7 @@ import { parseBlock, withBlocks, type Block } from './blocks';
 import type { Carried } from './carry';
 import type { GameContent } from './creatures';
 import { NOT_HURT, type HurtState } from './damage';
+import { isDarknessObject, parseDarkness, type Darkness } from './darkness';
 import type { GameEvent } from './events';
 import { isExitObject, parseExits, type LevelClear } from './goal';
 import { createHeroBody, type HeroBody } from './heroBody';
@@ -95,6 +96,8 @@ export interface World {
   readonly arena: Box | null;
   /** Ondas de choque do chefe correndo pelo chão. */
   readonly waves: readonly Wave[];
+  /** Regiões escuras e lâmpadas (F6d); só mudam o que se vê. */
+  readonly darkness: Darkness;
 }
 
 /** Faixa horizontal da tela, para acordar os inimigos. */
@@ -122,7 +125,7 @@ export function createWorld(
   const arena = parseArena(level.objects, screenWidth);
   const bosses: Boss[] = [];
   for (const o of level.objects) {
-    if (isExitObject(o) || isArenaObject(o)) continue;
+    if (isExitObject(o) || isArenaObject(o) || isDarknessObject(o)) continue;
     const bossInfo = content.bosses.get(o.type);
     if (bossInfo) {
       bosses.push(createBoss(bossInfo.behavior, o.type, o));
@@ -190,6 +193,7 @@ export function createWorld(
     boss: bosses[0] ?? null,
     arena,
     waves: [],
+    darkness: parseDarkness(level.objects),
   };
   return { world, errors };
 }

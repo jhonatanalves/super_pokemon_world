@@ -28,7 +28,16 @@
       "PowerShell(node scripts/gen-world2.mjs)",
       "PowerShell(node -e \"const m=require\\('./public/assets/levels/test-f4.json'\\);for\\(const o of m.layers[2].objects\\) if\\(/lapras|rapidash|shellder/.test\\(o.type\\)\\) console.log\\(o.type,o.x/16,o.y/16,o.width/16,o.height/16\\)\")",
       "PowerShell(npx vitest run tests/debug-tmp.test.ts --reporter=verbose 2>&1)",
-      "PowerShell(Remove-Item tests/debug-tmp.test.ts -Confirm:$false)"
+      "PowerShell(Remove-Item tests/debug-tmp.test.ts -Confirm:$false)",
+      "PowerShell(Add-Type -AssemblyName System.IO.Compression.FileSystem; foreach\\($f in 'planejamento','PROMPTS_E_TESTES'\\){ $z=[IO.Compression.ZipFile]::OpenRead\\(\"docs\\\\$f.docx\"\\); $x=\\(New-Object IO.StreamReader\\($z.GetEntry\\('word/document.xml'\\).Open\\(\\)\\)\\).ReadToEnd\\(\\); $z.Dispose\\(\\); $t=\\($x -replace '</w:p>',\"`n\" -replace '<[^>]+>',''\\); \"=== $f\"; \\($t -split \"`n\"\\) | Select-String -Pattern 'Mundo 3|Caverna|Onix|escur|Geodude|F6' -Context 2,4 | Out-String -Width 300 })",
+      "PowerShell(Get-ChildItem src\\\\logic\\\\level.ts,src\\\\logic\\\\worldState.ts,src\\\\systems\\\\WorldView.ts,src\\\\scenes\\\\TitleScene.ts,src\\\\scenes\\\\LevelScene.ts,scripts\\\\gen-world2.mjs,src\\\\config\\\\assets.ts,src\\\\logic\\\\attacks.ts | % { \"$\\($_.Name\\) $\\(\\(Get-Content $_\\).Count\\)\" }; Select-String -Path src\\\\logic\\\\level.ts -Pattern \"export \\(interface|type|function\\)|objects|type ===\" | Select -First 40)",
+      "Bash(python -)",
+      "Bash(node scripts/gen-world2.mjs)",
+      "PowerShell(node \"C:\\\\Users\\\\jhonatan.alves\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\678752706919\\\\scratchpad\\\\split.mjs\" .)",
+      "PowerShell(node scripts/gen-world3.mjs)",
+      "PowerShell(npx vitest run tests/darkness.test.ts 2>&1)",
+      "PowerShell(npx prettier --write src tests scripts)",
+      "PowerShell(node \"C:\\\\Users\\\\jhonatan.alves\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\678752706919\\\\scratchpad\\\\fixenc.mjs\" src/config/darkness.ts src/systems/WorldView.ts; git diff --stat; Select-String -Path src\\\\config\\\\darkness.ts,src\\\\systems\\\\WorldView.ts -Pattern 'Ã' | Measure-Object | % Count)"
     ]
   }
 }

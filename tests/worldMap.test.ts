@@ -162,8 +162,8 @@ const clear = (exit: 'normal' | 'secret') =>
 describe('desbloqueio (F5-A2)', () => {
   it('no começo, só o caminho do início até a 1-1 está aberto', () => {
     // Cada mundo começa com o caminho do seu início até a 1ª fase aberto (o do Mundo 2 só se
-    // alcança depois do castelo 1, F6b).
-    expect([...openPaths(WORLDS, [])]).toEqual(['start>1-1', 'w2>2-1']);
+    // alcança depois do castelo 1, F6b; o do Mundo 3, depois do castelo 2, F6e).
+    expect([...openPaths(WORLDS, [])]).toEqual(['start>1-1', 'w2>2-1', 'w3>3-1']);
   });
 
   it('vencer a 1-1 abre o caminho para a 1-2 e não abre a 1-3', () => {

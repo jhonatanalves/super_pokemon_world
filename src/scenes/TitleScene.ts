@@ -10,7 +10,17 @@ import type { LevelData } from './LevelScene';
 import type { MapData } from './WorldMapScene';
 
 type TitleOption =
-  'continue' | 'new' | 'tests' | 'test' | 'testWorld2' | 'testBoss2' | 'back' | 'no' | 'yes';
+  | 'continue'
+  | 'new'
+  | 'tests'
+  | 'test'
+  | 'testWorld2'
+  | 'testBoss2'
+  | 'testCave'
+  | 'testWorld3'
+  | 'back'
+  | 'no'
+  | 'yes';
 
 const LABELS = {
   continue: 'CONTINUAR',
@@ -19,13 +29,22 @@ const LABELS = {
   test: 'FASE DA ÁGUA (F6A)',
   testWorld2: 'MUNDO 2 NO MAPA (F6B)',
   testBoss2: 'CHEFE DO MUNDO 2 (F6C)',
+  testCave: 'CAVERNA (F6D)',
+  testWorld3: 'MUNDO 3 NO MAPA (F6E)',
   back: 'VOLTAR',
   no: 'NÃO',
   yes: 'SIM, APAGAR',
 } as const;
 
 /** Itens do menu de testes, na ordem; cada mundo novo acrescenta os seus aqui. */
-const TEST_OPTIONS: readonly TitleOption[] = ['test', 'testWorld2', 'testBoss2', 'back'];
+const TEST_OPTIONS: readonly TitleOption[] = [
+  'test',
+  'testWorld2',
+  'testBoss2',
+  'testCave',
+  'testWorld3',
+  'back',
+];
 
 /**
  * Título (F5c): "Continuar" carrega o jogo salvo (só aparece se houver um); "Novo jogo"
@@ -57,7 +76,8 @@ export class TitleScene extends Phaser.Scene {
   }
 
   update(): void {
-    switch (this.menu.update()) {
+    const choice = this.menu.update();
+    switch (choice) {
       case 'continue':
         if (this.saved) this.startMap({ game: this.saved });
         break;
@@ -71,11 +91,12 @@ export class TitleScene extends Phaser.Scene {
       case 'back':
         this.openMain();
         break;
-      case 'test': {
-        // F6a: a fase de teste da água com um jogo novo, sem tocar no save.
+      case 'test':
+      case 'testCave': {
+        // F6a e F6d: a fase de teste da água ou da caverna com um jogo novo, sem tocar no save.
         const level: LevelData = {
           game: newGame(loadWorlds()),
-          level: ASSETS.testLevel,
+          level: choice === 'test' ? ASSETS.testLevel : ASSETS.caveTestLevel,
           test: true,
         };
         this.scene.start('LevelScene', level);
@@ -84,6 +105,10 @@ export class TitleScene extends Phaser.Scene {
       case 'testWorld2':
         // F6b: o mapa no início do Mundo 2, com o Mundo 1 vencido, sem "Salvar".
         this.startMap({ game: testGameAt(loadWorlds(), 2, 'w2-start'), sandbox: true });
+        break;
+      case 'testWorld3':
+        // F6e: o mapa no início do Mundo 3, com os Mundos 1 e 2 vencidos, sem "Salvar".
+        this.startMap({ game: testGameAt(loadWorlds(), 3, 'w3-start'), sandbox: true });
         break;
       case 'testBoss2': {
         // F6c: o castelo 2 a partir do checkpoint, logo antes da arena. Como a

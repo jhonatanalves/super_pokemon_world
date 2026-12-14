@@ -19,10 +19,20 @@ export const ASSETS = {
     'level-2-4': 'assets/levels/2-4.json',
     'level-2-5': 'assets/levels/2-5.json',
     'level-castle-2': 'assets/levels/castle-2.json',
+    /** Mundo 3 (F6e), geradas por scripts/gen-world3.mjs. */
+    'level-3-1': 'assets/levels/3-1.json',
+    'level-3-2': 'assets/levels/3-2.json',
+    'level-3-3': 'assets/levels/3-3.json',
+    'level-3-4': 'assets/levels/3-4.json',
+    'level-3-5': 'assets/levels/3-5.json',
     'level-bonus': 'assets/levels/bonus.json',
     /** Fase de teste da água (F6a), aberta pelo título até as fases do Mundo 2 (F6b). */
     'level-test-f6a': 'assets/levels/test-f6a.json',
+    /** Fase de teste da caverna (F6d), gerada por scripts/gen-world3.mjs; aberta pelo menu TESTES. */
+    'level-test-f6d': 'assets/levels/test-f6d.json',
   },
+  /** Fase que a opção "CAVERNA (F6D)" do menu de testes abre. */
+  caveTestLevel: 'level-test-f6d',
   /** Fase que a opção "TESTE F6A" do título abre (provisória, F6a). */
   testLevel: 'level-test-f6a',
   /** Sala da roleta das 100 estrelas (F5c). */

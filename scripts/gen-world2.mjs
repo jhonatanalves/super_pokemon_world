@@ -2,150 +2,9 @@
 // o castelo com o chefe, castle-2.json (F6c), e a fase de teste da água, test-f6a.json (F6a: 2 telas de altura, correnteza e Magikarps).
 // Uso, na raiz do projeto: node scripts/gen-world2.mjs
 // Atenção: regrava os arquivos gerados. Mudanças feitas no Tiled nessas fases se perdem.
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { level, writeLevels } from './levelBuilder.mjs';
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const base = JSON.parse(
-  fs.readFileSync(path.join(root, 'public/assets/levels/test-f4.json'), 'utf-8'),
-);
-const T = 16;
-// Tiles (id no tileset; gid = id + 1)
-const SOLID = 0,
-  ONEWAY = 1,
-  WATER = 13,
-  CURRENT_RIGHT = 14,
-  CURRENT_LEFT = 15;
-const BUSH = 8;
-
-/** Tileset da test-f4 com os tiles de correnteza (F6a). */
-function tileset() {
-  const ts = JSON.parse(JSON.stringify(base.tilesets[0]));
-  const water = (id, current) => ({
-    id,
-    properties: [
-      { name: 'current', type: 'string', value: current },
-      { name: 'shape', type: 'string', value: 'water' },
-    ],
-  });
-  ts.tiles = [
-    ...ts.tiles.filter((t) => t.id !== CURRENT_RIGHT && t.id !== CURRENT_LEFT),
-    water(CURRENT_RIGHT, 'right'),
-    water(CURRENT_LEFT, 'left'),
-  ];
-  return ts;
-}
-
-/** Fase de W x H tiles; o chão padrão tem o topo em `floor` (linha). */
-function level(W, H) {
-  const terrain = new Array(W * H).fill(0);
-  const back = new Array(W * H).fill(0);
-  const objects = [];
-  const set = (layer, x, y, id) => {
-    if (x < 0 || x >= W || y < 0 || y >= H) throw new Error(`fora da fase: ${x},${y}`);
-    layer[y * W + x] = id + 1;
-  };
-  const fill = (x0, x1, y0, y1, id) => {
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) set(terrain, x, y, id);
-  };
-  const push = (o) =>
-    objects.push({ id: objects.length + 1, name: '', rotation: 0, visible: true, ...o });
-  const L = {
-    /** Bloco sólido de x0 a x1, da linha `top` até o fundo da fase. */
-    ground(x0, x1, top) {
-      fill(x0, x1, top, H - 1, SOLID);
-      return L;
-    },
-    wall(x0, x1, top, bottom) {
-      fill(x0, x1, top, bottom, SOLID);
-      return L;
-    },
-    oneWay(x0, x1, y) {
-      fill(x0, x1, y, y, ONEWAY);
-      return L;
-    },
-    /**
-     * Piscina de x0 a x1: água das linhas `top` a `bottom` e chão do fundo até a base da fase.
-     * Com a terra em volta com o topo em `top`, a superfície fica no nível da terra.
-     */
-    pool(x0, x1, top, bottom, current) {
-      L.water(x0, x1, top, bottom, current);
-      fill(x0, x1, bottom + 1, H - 1, SOLID);
-      return L;
-    },
-    /** Água parada (ou com correnteza: 'right' / 'left') de x0 a x1, das linhas y0 a y1. */
-    water(x0, x1, y0, y1, current) {
-      const id = current === 'right' ? CURRENT_RIGHT : current === 'left' ? CURRENT_LEFT : WATER;
-      fill(x0, x1, y0, y1, id);
-      return L;
-    },
-    bushes(y, ...xs) {
-      for (const x of xs) {
-        set(back, x, y, BUSH);
-        set(back, x + 1, y, BUSH);
-      }
-      return L;
-    },
-    obj(type, x, y, w = 1, h = 1, props) {
-      const o = { type, x: x * T, y: y * T, width: w * T, height: h * T };
-      if (props)
-        o.properties = Object.entries(props).map(([name, value]) => ({
-          name,
-          type: typeof value === 'number' ? 'int' : 'string',
-          value,
-        }));
-      push(o);
-      return L;
-    },
-    spawn(x, top) {
-      push({ type: 'spawn', x: x * T + 8, y: top * T, width: 0, height: 0, point: true });
-      return L;
-    },
-    /** Inimigos com os pés na linha `top`. */
-    enemies(type, top, ...xs) {
-      for (const x of xs) L.obj(type, x, top - 1);
-      return L;
-    },
-    coins(x0, x1, y) {
-      for (let x = x0; x <= x1; x++) L.obj('coin', x, y);
-      return L;
-    },
-    pokeball(x, y) {
-      return L.obj('pokeball-coin', x, y);
-    },
-    q(x, y, content) {
-      return L.obj('question-block', x, y, 1, 1, content ? { content } : undefined);
-    },
-    checkpoint(x, top) {
-      return L.obj('checkpoint', x, top - 3, 1, 3);
-    },
-    goal(x, top) {
-      return L.obj('goal', x, top - 8, 2, 8);
-    },
-    build() {
-      const map = JSON.parse(JSON.stringify(base));
-      map.width = W;
-      map.height = H;
-      map.tilesets = [tileset()];
-      map.layers[0] = { ...map.layers[0], width: W, height: H, data: back };
-      map.layers[1] = { ...map.layers[1], width: W, height: H, data: terrain };
-      map.layers[2] = { ...map.layers[2], objects };
-      map.nextobjectid = objects.length + 1;
-      // Aviso visível no Tiled (Mapa > Propriedades do mapa).
-      map.properties = [
-        {
-          name: 'aviso',
-          type: 'string',
-          value:
-            'Fase gerada por scripts/gen-world2.mjs. Rodar o script de novo regrava este arquivo e apaga as edições feitas no Tiled. Ao editar aqui, não rode mais o script ou passe a mudança para ele.',
-        },
-      ];
-      return map;
-    },
-  };
-  return L;
-}
+const SCRIPT = 'gen-world2.mjs';
 
 const levels = {};
 
@@ -153,7 +12,7 @@ const levels = {};
 // calmo para aprender a nadar (com o Lapras), o rio com correnteza para a direita, um trecho
 // com correnteza para a esquerda por baixo de água calma, os Magikarps saltando e a fita.
 // A superfície fica na linha 15; o fundo, na linha 26.
-levels['test-f6a'] = level(96, 28)
+levels['test-f6a'] = level(96, 28, SCRIPT)
   .ground(0, 11, 15)
   .spawn(3, 15)
   .bushes(14, 2, 7)
@@ -194,7 +53,7 @@ const SEA = [LAND, 12];
 
 // 2-1 · Praia (200 tiles = 12,5 telas). Ensina a nadar: a primeira piscina é rasa e sem
 // inimigos; depois vem o Lapras e os primeiros Magikarps.
-levels['2-1'] = level(200, 14)
+levels['2-1'] = level(200, 14, SCRIPT)
   .ground(0, 19, LAND)
   .spawn(3, LAND)
   .bushes(LAND - 1, 2, 12)
@@ -233,7 +92,7 @@ levels['2-1'] = level(200, 14)
   .goal(192, LAND);
 
 // 2-2 · Mar aberto (208 tiles = 13 telas). Magikarps saltando, ilhas e a Pedra d'Água.
-levels['2-2'] = level(208, 14)
+levels['2-2'] = level(208, 14, SCRIPT)
   .ground(0, 15, LAND)
   .spawn(3, LAND)
   .q(9, 5, 'water-stone')
@@ -271,7 +130,7 @@ levels['2-2'] = level(208, 14)
 // saída secreta: a chave fica no fundo, na correnteza para a esquerda, e a fechadura fica na
 // praia do fim, antes da fita.
 const REEF_TOP = 9;
-levels['2-3'] = level(208, 28)
+levels['2-3'] = level(208, 28, SCRIPT)
   .ground(0, 7, REEF_TOP)
   .spawn(3, REEF_TOP)
   .q(5, 5, 'oran-berry')
@@ -305,7 +164,7 @@ levels['2-3'] = level(208, 28)
 
 // 2-4 · Píer (216 tiles = 13,5 telas). O Rapidash no começo, píeres de mão única sobre a água
 // com Shellders, Magikarps por baixo e um buraco de 3 tiles.
-levels['2-4'] = level(216, 14)
+levels['2-4'] = level(216, 14, SCRIPT)
   .ground(0, 15, LAND)
   .spawn(3, LAND)
   .q(7, 5, 'oran-berry')
@@ -348,7 +207,7 @@ levels['2-4'] = level(216, 14)
 
 // 2-5 · Tudo junto (240 tiles = 15 telas). Correntezas nas piscinas, píeres, ilhas, buracos
 // de 3 tiles, as duas montarias e um Doce Raro.
-levels['2-5'] = level(240, 14)
+levels['2-5'] = level(240, 14, SCRIPT)
   .ground(0, 15, LAND)
   .spawn(3, LAND)
   .q(8, 5, 'oran-berry')
@@ -396,7 +255,7 @@ levels['2-5'] = level(240, 14)
 // (colunas 64 a 79): chão dos dois lados e a piscina do chefe no meio (colunas 69 a 74, 4
 // tiles de fundo), com a superfície no nível do chão. O retângulo do chefe é a piscina. Sem
 // fita e sem Moedas Pokébola: a fase acaba ao vencer o chefe.
-levels['castle-2'] = level(80, 14)
+levels['castle-2'] = level(80, 14, SCRIPT)
   .ground(0, 79, LAND)
   .wall(0, 79, 0, 0)
   .spawn(3, LAND)
@@ -418,8 +277,4 @@ levels['castle-2'] = level(80, 14)
   .obj('boss-arena', 64, 0, 16, 14)
   .obj('gyarados', 69, LAND, 6, 4);
 
-for (const [name, L] of Object.entries(levels)) {
-  const file = path.join(root, 'public/assets/levels', `${name}.json`);
-  fs.writeFileSync(file, JSON.stringify(L.build()));
-  console.log('ok', file);
-}
+writeLevels(levels);
